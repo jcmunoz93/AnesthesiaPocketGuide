@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OR Emergency Protocols — Anesthesia Cognitive Aid</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070C18;--bg2:#0C1220;--bg3:#101829;
+  --border:#192B44;--border2:#21384F;
+  --text:#C8D8EE;--text2:#7A97B8;--text3:#3F5878;
+  --red:#EF4444;--red-dim:rgba(239,68,68,.1);--red-b:rgba(239,68,68,.35);--red-tx:#FCA5A5;
+  --amber:#F59E0B;--amber-dim:rgba(245,158,11,.1);--amber-b:rgba(245,158,11,.35);--amber-tx:#FCD34D;
+  --blue:#3B82F6;--blue-dim:rgba(59,130,246,.1);--blue-b:rgba(59,130,246,.35);--blue-tx:#93C5FD;
+  --green:#10B981;--green-dim:rgba(16,185,129,.09);--green-b:rgba(16,185,129,.35);--green-tx:#6EE7B7;
+  --purple:#8B5CF6;--purple-dim:rgba(139,92,246,.1);--purple-b:rgba(139,92,246,.35);--purple-tx:#C4B5FD;
+  --warn-dim:rgba(239,68,68,.08);--warn-b:rgba(239,68,68,.25);
+  --info-dim:rgba(59,130,246,.08);--info-b:rgba(59,130,246,.25);
+  --font:'Outfit',system-ui,sans-serif;--mono:'IBM Plex Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6;min-height:100vh}
+#top-bar{position:sticky;top:0;z-index:100;background:#1A0808;border-bottom:1px solid var(--red-b);display:flex;align-items:center;justify-content:space-between;padding:.55rem 1.3rem;flex-wrap:wrap;gap:.5rem}
+.hl-left p:first-child{font-weight:600;font-size:.78rem;letter-spacing:.08em;color:var(--red-tx);text-transform:uppercase}
+.hl-left p:last-child{font-size:.75rem;color:rgba(252,165,165,.65)}
+.hl-num{font-family:var(--mono);font-size:1.25rem;font-weight:600;color:var(--red-tx);text-decoration:none;letter-spacing:.04em;border:1px solid var(--red-b);padding:.2rem .75rem;border-radius:6px;transition:background .2s;white-space:nowrap}
+.hl-num:hover{background:var(--red-dim)}
+.title-block{padding:1.5rem 1.3rem 1rem;border-bottom:1px solid var(--border)}
+.title-block h1{font-size:1.6rem;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.title-block .t-sub{font-size:.9rem;color:var(--text2);margin-top:.25rem}
+.t-meta{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+.t-badge{display:inline-flex;align-items:center;gap:.35rem;font-size:.75rem;font-weight:500;letter-spacing:.05em;padding:.2rem .65rem;border-radius:20px;text-transform:uppercase}
+.t-badge.blue{color:var(--blue-tx);background:var(--blue-dim);border:1px solid var(--blue-b)}
+.t-badge.red{color:var(--red-tx);background:var(--red-dim);border:1px solid var(--red-b)}
+#controls{background:var(--bg2);border-bottom:1px solid var(--border);padding:.7rem 1.3rem;display:flex;flex-direction:column;gap:.55rem;position:sticky;top:52px;z-index:90}
+#search-wrap{position:relative}
+#search{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:.45rem .7rem .45rem 2.1rem;color:var(--text);font-family:var(--font);font-size:.9rem;outline:none;transition:border-color .15s}
+#search::placeholder{color:var(--text3)}
+#search:focus{border-color:var(--blue-b)}
+.search-icon{position:absolute;left:.65rem;top:50%;transform:translateY(-50%);color:var(--text3);font-size:.85rem;pointer-events:none}
+.filter-row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.filter-row span{font-size:.75rem;color:var(--text3);margin-right:.2rem;white-space:nowrap}
+.fil{font-size:.75rem;font-weight:500;padding:.22rem .65rem;border-radius:20px;border:1px solid var(--border2);color:var(--text2);background:transparent;cursor:pointer;transition:all .15s;white-space:nowrap}
+.fil:hover{border-color:var(--border2);background:var(--bg3)}
+.fil.active-all{color:#fff;background:var(--bg3);border-color:var(--border2)}
+.fil.active-red{color:var(--red-tx);background:var(--red-dim);border-color:var(--red-b)}
+.fil.active-amber{color:var(--amber-tx);background:var(--amber-dim);border-color:var(--amber-b)}
+.fil.active-blue{color:var(--blue-tx);background:var(--blue-dim);border-color:var(--blue-b)}
+.fil.active-green{color:var(--green-tx);background:var(--green-dim);border-color:var(--green-b)}
+.fil.active-airway{color:var(--purple-tx);background:var(--purple-dim);border-color:var(--purple-b)}
+.expand-all{font-size:.75rem;font-weight:500;padding:.22rem .65rem;border-radius:20px;border:1px solid var(--border2);color:var(--text2);background:transparent;cursor:pointer;margin-left:auto;white-space:nowrap;transition:all .15s}
+.expand-all:hover{background:var(--bg3)}
+#count-bar{font-size:.75rem;color:var(--text3);padding:.2rem 1.3rem .3rem}
+#count-bar b{color:var(--text2)}
+main{max-width:940px;margin:0 auto;padding:1rem 1.3rem 3rem}
+.em-card{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:.38rem 0;transition:opacity .15s}
+.em-card.hidden{display:none}
+.em-card.red{border-color:rgba(239,68,68,.25)}
+.em-card.amber{border-color:rgba(245,158,11,.22)}
+.em-card.blue{border-color:rgba(59,130,246,.22)}
+.em-card.green{border-color:rgba(16,185,129,.22)}
+.em-card.purple{border-color:rgba(139,92,246,.22)}
+.ph-hdr{width:100%;display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.1rem;cursor:pointer;border:none;text-align:left;transition:background .15s;gap:.7rem}
+.em-card.red .ph-hdr{background:rgba(239,68,68,.055)}
+.em-card.amber .ph-hdr{background:rgba(245,158,11,.055)}
+.em-card.blue .ph-hdr{background:rgba(59,130,246,.055)}
+.em-card.green .ph-hdr{background:rgba(16,185,129,.045)}
+.em-card.purple .ph-hdr{background:rgba(139,92,246,.055)}
+.em-card.red .ph-hdr:hover{background:rgba(239,68,68,.11)}
+.em-card.amber .ph-hdr:hover{background:rgba(245,158,11,.11)}
+.em-card.blue .ph-hdr:hover{background:rgba(59,130,246,.11)}
+.em-card.green .ph-hdr:hover{background:rgba(16,185,129,.1)}
+.em-card.purple .ph-hdr:hover{background:rgba(139,92,246,.11)}
+.ph-hdr-l{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.sev-badge{font-size:.65rem;font-weight:600;letter-spacing:.09em;padding:.18rem .6rem;border-radius:20px;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.red .sev-badge{background:var(--red-dim);color:var(--red-tx);border:1px solid var(--red-b)}
+.amber .sev-badge{background:var(--amber-dim);color:var(--amber-tx);border:1px solid var(--amber-b)}
+.blue .sev-badge{background:var(--blue-dim);color:var(--blue-tx);border:1px solid var(--blue-b)}
+.green .sev-badge{background:var(--green-dim);color:var(--green-tx);border:1px solid var(--green-b)}
+.purple .sev-badge{background:var(--purple-dim);color:var(--purple-tx);border:1px solid var(--purple-b)}
+.cat-tag{font-size:.65rem;font-weight:500;color:var(--text3);border:1px solid var(--border);padding:.15rem .5rem;border-radius:20px;white-space:nowrap}
+.ph-title{font-size:.98rem;font-weight:600;color:#fff}
+.chevron{font-size:.82rem;color:var(--text3);transition:transform .25s;flex-shrink:0}
+.chevron.open{transform:rotate(180deg)}
+.ph-body{border-top:1px solid var(--border);padding:1rem 1.1rem;display:none;animation:fadeIn .18s ease}
+.ph-body.open{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.box{border-radius:8px;padding:.6rem .85rem;margin:.45rem 0;border:1px solid}
+.box.warn{background:var(--warn-dim);border-color:var(--warn-b)}
+.box.warn p,.box.warn li{color:var(--red-tx)}
+.box.dose{background:var(--amber-dim);border-color:var(--amber-b)}
+.box.dose p,.box.dose li{color:var(--amber-tx)}
+.box.info{background:var(--info-dim);border-color:var(--info-b)}
+.box.info p,.box.info li{color:var(--blue-tx)}
+.box.success{background:var(--green-dim);border-color:var(--green-b)}
+.box.success p,.box.success li{color:var(--green-tx)}
+.box.neutral{background:var(--bg3);border-color:var(--border2)}
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin:.45rem 0}
+.col-card{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:.65rem .85rem}
+@media(max-width:560px){.col2{grid-template-columns:1fr}}
+.sec-t{font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);margin:.9rem 0 .3rem}
+.sec-t:first-child{margin-top:0}
+p.bp{font-size:.88rem;color:var(--text);line-height:1.6;margin:.18rem 0}
+p.bp b{color:#fff;font-weight:600}
+ul.bul{list-style:none;margin:.2rem 0;padding:0}
+ul.bul li{font-size:.88rem;color:var(--text);line-height:1.55;padding:.08rem 0 .08rem 1.15rem;position:relative}
+ul.bul li::before{content:'—';position:absolute;left:0;color:var(--text3)}
+ul.bul li b{color:#fff;font-weight:600}
+ul.bul.sub li{font-size:.83rem;color:var(--text2);padding-left:1.9rem}
+ul.bul.sub li::before{content:'·';left:.85rem}
+.step{display:flex;align-items:flex-start;gap:.65rem;margin:.35rem 0}
+.step-n{min-width:22px;height:22px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:600;color:var(--text2);flex-shrink:0;margin-top:2px}
+.step-t{font-size:.88rem;color:var(--text);line-height:1.55}
+.step-t b{color:#fff;font-weight:600}
+.tbl-wrap{overflow-x:auto;margin:.45rem 0;border-radius:8px;border:1px solid var(--border2)}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+thead{background:var(--bg3)}
+th{text-align:left;padding:.5rem .65rem;font-size:.72rem;font-weight:600;letter-spacing:.04em;color:var(--text2);border-bottom:1px solid var(--border2);white-space:nowrap}
+td{padding:.5rem .65rem;color:var(--text);vertical-align:top;line-height:1.45;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:nth-child(even) td{background:rgba(255,255,255,.013)}
+td b{color:#fff;font-weight:600}
+td.nm{font-weight:600;color:#fff}
+.dh{font-family:var(--mono);font-size:.82rem;font-weight:600;color:var(--amber-tx);background:var(--amber-dim);border:1px solid var(--amber-b);padding:.08rem .38rem;border-radius:4px;white-space:nowrap}
+.no-results{text-align:center;padding:3rem 1rem;color:var(--text3);font-size:.95rem;display:none}
+footer{text-align:center;padding:1.4rem 1rem;color:var(--text3);font-size:.76rem;border-top:1px solid var(--border);margin-top:2rem}
+@media print{
+  #top-bar,#controls,#count-bar{position:static}
+  .ph-body{display:block!important}
+  .chevron,.expand-all,#search-wrap,.filter-row{display:none}
+  body{background:#fff;color:#000;font-size:10.5pt}
+  .em-card{border:1px solid #ccc;page-break-inside:avoid;margin:.3rem 0}
+  .ph-hdr{background:#f5f5f5!important}
+  .ph-title{color:#000}
+  td,th{color:#000;border-color:#ddd}
+  .box{background:#f9f9f9!important;border-color:#ccc!important}
+  .box p,.box li{color:#000!important}
+  .col-card{background:#f5f5f5;border-color:#ddd}
+  .dh{background:#fff3cd;border-color:#ffc107;color:#000}
+  #top-bar{background:#fee2e2}
+  .hl-num,.hl-left p{color:#000!important}
+}
+
+</style>
+</head>
+<body>
+
+<div id="top-bar">
+  <div class="hl-left">
+    <p>MHAUS Emergency Hotline</p>
+    <p>Call immediately when MH is suspected — 24/7 expert guidance</p>
+  </div>
+  <a href="tel:18006449737" class="hl-num">1-800-644-9737</a>
+</div>
+
+<div class="title-block">
+  <h1>OR Emergency Protocols</h1>
+  <p class="t-sub">Anesthesia Cognitive Aid — Perioperative Crisis Management</p>
+  <div class="t-meta">
+    <span class="t-badge blue">For Anesthesiologists &amp; CRNAs</span>
+    <span class="t-badge red">31 Emergencies</span>
+  </div>
+</div>
+
+<div id="controls">
+  <div id="search-wrap">
+    <span class="search-icon">&#128269;</span>
+    <input id="search" type="search" placeholder="Search emergencies (e.g. bronchospasm, LAST, airway fire...)" autocomplete="off">
+  </div>
+  <div class="filter-row">
+    <span>Filter:</span>
+    <button class="fil" data-filter="all">All</button>
+    <button class="fil" data-filter="red">&#128308; Critical</button>
+    <button class="fil" data-filter="amber">&#128992; Urgent</button>
+    <button class="fil" data-filter="blue">&#128309; Important</button>
+    <button class="fil" data-filter="green">&#128994; Safety</button>
+    <button class="fil" data-filter="airway">Airway</button>
+    <button class="fil" data-filter="cardiovascular">Cardiovascular</button>
+    <button class="fil" data-filter="metabolic">Metabolic/Drug</button>
+    <button class="fil" data-filter="neurological">Neurological</button>
+    <button id="expand-btn" class="expand-all">Expand all</button>
+  </div>
+</div>
+
+<div id="count-bar">Showing <b id="em-count">31</b> of 31 emergencies</div>
+
+<main>
+
+
+<section class="em-card red" id="vae" data-name="Air Embolism (Venous / Arterial)" data-sev="red" data-cat="cardiovascular">
+  <button class="ph-hdr" onclick="tog('vae')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Critical</span>
+      <span class="cat-tag">Cardiovascular</span>
+      <span class="ph-title">Air Embolism (Venous / Arterial)</span>
+    </div>
+    <span class="chevron" id="vae-c">▾</span>
+  </button>
+  <div class="ph-body" id="vae-b">
+<div class="box warn"><p class="bp"><b>Life-threatening emergency.</b> Venous air embolism (VAE) occurs when air enters the venous system and can cause acute RV outflow obstruction, cardiovascular collapse, and death. Risk is highest with open head/neck surgery, sitting craniotomy, and central venous catheter insertion/removal.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Early signs</p><ul class="bul"><li><b>↓ EtCO₂ sudden</b> (most sensitive continuous monitor)</li><li><b>↑ end-tidal N₂</b> on gas analyzer (if available)</li><li>Mill-wheel murmur on precordial Doppler (most sensitive detector)</li><li>↑ CVP, ↑ PAP</li><li>Tachycardia, dysrhythmias</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Late / severe signs</p><ul class="bul"><li>Hypotension → cardiovascular collapse</li><li>↓ SpO₂, cyanosis</li><li>Pulmonary hypertension pattern on TEE</li><li>Paradoxical air embolism (patent foramen ovale) → stroke, MI</li><li>PEA arrest if massive</li></ul></div></div><p class="sec-t">Immediate actions</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Call for help</b> — notify surgeon immediately</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Flood surgical field with saline</b> — prevents further air entrainment</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Pack/compress wound</b> — occlude the air entry site</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>100% FiO₂</b> — maximize O₂ delivery; if N₂O in use, discontinue immediately (N₂O expands air emboli 3×)</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>Lower surgical site</b> — raise venous pressure at surgical site below heart level if possible</span></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>Durant maneuver</b> — left lateral decubitus + Trendelenburg to trap air in RV apex away from RVOT</span></div><div class="step"><span class="step-n">7</span><span class="step-t"><b>Aspirate via CVL if present</b> — multi-orifice CVL aspirate at 5–10 mL increments; may recover significant air</span></div><div class="step"><span class="step-n">8</span><span class="step-t"><b>Vasopressors</b> — norepinephrine; epinephrine if cardiac arrest</span></div><div class="step"><span class="step-n">9</span><span class="step-t"><b>ACLS/CPR if cardiac arrest</b> — consider prone CPR if in prone position; prolonged resuscitation warranted</span></div><div class="box warn"><p class="bp"><b>⚠ Do not:</b> apply PEEP as first-line (may worsen RV function) · use vasopressin (may worsen PH) · raise surgeon table without compressing wound first</p></div><div class="box info"><p class="bp"><b>Prevention:</b> Trendelenburg for central line insertion/removal · occlude catheter hub during exchange · maintain adequate IV volume · avoid sitting position if possible</p></div>
+  </div>
+</section>
+
+<section class="em-card red" id="anaphylaxis" data-name="Anaphylaxis" data-sev="red" data-cat="metabolic">
+  <button class="ph-hdr" onclick="tog('anaphylaxis')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Critical</span>
+      <span class="cat-tag">Metabolic/Drug</span>
+      <span class="ph-title">Anaphylaxis</span>
+    </div>
+    <span class="chevron" id="anaphylaxis-c">▾</span>
+  </button>
+  <div class="ph-body" id="anaphylaxis-b">
+<div class="box warn"><p class="bp"><b>Perioperative anaphylaxis</b> is the most severe allergic reaction, with cardiovascular collapse occurring within minutes. In anesthetized patients the classic symptoms (urticaria, pruritus) may be absent or undetected. <b>Epinephrine is the only effective treatment — give immediately and early.</b></p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Ring &amp; Messmer grading</p><ul class="bul"><li><b>Grade I:</b> Skin/mucosal only — urticaria, angioedema, flushing, pruritus</li><li><b>Grade II:</b> Mild systemic — tachycardia, hypotension, bronchospasm (mild)</li><li><b>Grade III:</b> Life-threatening — severe bronchospasm, hypotension, cardiovascular compromise</li><li><b>Grade IV:</b> Cardiac/respiratory arrest</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Common perioperative triggers</p><ul class="bul"><li>Neuromuscular blocking agents (NMBs) — most common cause (~60%)</li><li>Antibiotics (β-lactams, vancomycin)</li><li>Latex (especially in spina bifida, urologic patients)</li><li>Chlorhexidine (skin prep, catheter coating)</li><li>Colloids (gelatin, dextran)</li><li>Opioids (direct mast cell degranulation)</li><li>NSAIDS, aspirin, radiocontrast media</li><li>Blood products, protamine</li></ul></div></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Recognition (anesthetized patient — absent or subtle)</p><ul class="bul"><li><b>↓ SpO₂, ↑ EtCO₂</b> — bronchospasm pattern</li><li><b>Hypotension</b> — often the dominant presenting sign</li><li>Tachycardia (bradycardia paradoxically in severe cases)</li><li>Erythema, urticaria, angioedema (may be under drapes)</li><li>↑ Peak airway pressure (bronchospasm)</li><li>Cardiovascular collapse, PEA arrest (severe)</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Differential from MH</p><ul class="bul"><li>No muscle rigidity in anaphylaxis</li><li>No ↑ EtCO₂ from hypermetabolism</li><li>Urticaria/flushing typical of anaphylaxis</li><li>Dantrolene not effective for anaphylaxis</li><li>Epinephrine not effective for MH</li><li>Both may coexist — treat the dominant picture first</li></ul></div></div><p class="sec-t">Immediate actions</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>CALL for help</b> — additional anesthesia provider, charge RN, surgeon; activate institutional emergency protocol</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>IDENTIFY and STOP the trigger</b> — stop infusion of any suspect agent; stop blood product transfusion; remove latex from field; stop chlorhexidine-coated device</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>EPINEPHRINE — immediately, do not delay</b> — first and only definitive treatment; all other medications are adjunctive</span></div><div class="box dose"><p class="bp"><b>EPINEPHRINE (first-line, give IMMEDIATELY):</b><br>Grade II–III: <span class="dh">10–100 mcg IV bolus</span> — start low, titrate every 1–2 min to effect<br>Grade III–IV (cardiovascular collapse): <span class="dh">100–500 mcg IV bolus</span> or <span class="dh">1 mg IV</span> for cardiac arrest<br>IM (if no IV access): <span class="dh">0.5 mg IM</span> (1:1,000) into anterolateral thigh — can repeat q5 min<br>Infusion (after initial bolus): <span class="dh">0.05–0.3 mcg/kg/min</span> — titrate to maintain MAP ≥65</p></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>100% FiO₂ and airway management</b> — if not intubated, RSI immediately; bronchospasm may make ventilation difficult; ketamine preferred induction agent (bronchodilator)</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>IV fluid resuscitation</b> — <span class="dh">1–2 L crystalloid IV rapidly</span> — massive vasodilation causes distributive shock; up to <span class="dh">4–8 L</span> may be needed in severe cases</span></div><div class="box dose"><p class="bp"><b>Vasopressors for refractory hypotension:</b><br>Norepinephrine: <span class="dh">0.05–1 mcg/kg/min</span> infusion<br>Vasopressin: <span class="dh">1–2 units IV bolus</span> then <span class="dh">0.03–0.1 units/min</span> — useful in refractory anaphylactic shock<br>Glucagon: <span class="dh">1–5 mg IV</span> over 5 min — for patients on β-blockers (bypasses β-receptor blockade)</p></div><div class="box dose"><p class="bp"><b>Adjunctive treatments (NEVER delay epinephrine for these):</b><br>Diphenhydramine (H1): <span class="dh">50 mg IV</span> — relieves urticaria/pruritus; no effect on cardiovascular collapse<br>Ranitidine/famotidine (H2): <span class="dh">ranitidine 50 mg IV</span> or <span class="dh">famotidine 20 mg IV</span><br>Methylprednisolone: <span class="dh">125 mg IV</span> or hydrocortisone <span class="dh">200 mg IV</span> — onset 4–6h; prevents biphasic reaction<br>Salbutamol nebulized: <span class="dh">2.5–5 mg</span> for persistent bronchospasm</p></div><p class="sec-t">Refractory anaphylaxis</p><ul class="bul"><li>Methylene blue: <span class="dh">1–2 mg/kg IV</span> over 20 min — for vasoplegic shock refractory to epinephrine; inhibits nitric oxide-mediated vasodilation</li><li>VA-ECMO: consider for cardiac arrest from anaphylaxis unresponsive to ACLS</li><li>Persistent bronchospasm: ketamine, magnesium, volatile anesthetics (bronchodilators)</li></ul><p class="sec-t">Post-acute management</p><ul class="bul"><li>ICU admission for all Grade III–IV reactions — minimum 12–24h observation</li><li><b>Biphasic reaction risk:</b> recurrence 4–12h after initial event in 5–20% of cases; observe minimum <span class="dh">6h</span> for Grade I–II, <span class="dh">24h</span> for Grade III–IV</li><li>Serum tryptase: draw at 0–30 min, 2h, and 24h post-reaction — confirms mast cell degranulation (baseline tryptase); send EDTA tube to lab immediately</li><li>Refer to allergist for skin testing and allergen identification 4–6 weeks post-reaction</li><li>Provide epipen prescription; counsel patient; document trigger in chart and allergy bracelet</li><li>Report to national pharmacovigilance database (MedWatch FDA / VAERS)</li></ul><div class="box warn"><p class="bp"><b>⚠ β-blocker patients:</b> Anaphylaxis is more severe and resistant to epinephrine — higher epinephrine doses required; glucagon is critical adjunct. Pre-operative β-blocker continuation is associated with worse anaphylaxis outcomes.</p></div>
+  </div>
+</section>
+
+<section class="em-card blue" id="aspiration" data-name="Aspiration, Pulmonary" data-sev="blue" data-cat="airway">
+  <button class="ph-hdr" onclick="tog('aspiration')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Airway</span>
+      <span class="ph-title">Aspiration, Pulmonary</span>
+    </div>
+    <span class="chevron" id="aspiration-c">▾</span>
+  </button>
+  <div class="ph-body" id="aspiration-b">
+<div class="box warn"><p class="bp"><b>Pulmonary aspiration of gastric contents</b> is a leading cause of anesthesia-related morbidity. Risk factors: emergency surgery, full stomach, GERD, obesity, pregnancy, DM gastroparesis, opioid use, depressed consciousness.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Recognition</p><ul class="bul"><li>Gastric contents visible in airway or oropharynx</li><li>↑ airway peak pressure, wheeze</li><li><b>↓ SpO₂</b>, hypoxemia — may be delayed 30–60 min</li><li>Bilateral crackles / consolidation (CXR)</li><li>Tachycardia, fever (if large volume)</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Severity spectrum</p><ul class="bul"><li><b>Mild:</b> minimal respiratory symptoms, SpO₂ maintained</li><li><b>Moderate:</b> wheezing, ↑ FiO₂ requirement</li><li><b>Severe (Mendelson syndrome):</b> ARDS pattern, refractory hypoxemia</li><li>Chemical pneumonitis (pH &lt;2.5, volume &gt;25 mL)</li><li>Particulate aspiration: obstruction risk</li></ul></div></div><p class="sec-t">Immediate actions</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Suction oropharynx and trachea</b> — immediately via ETT if intubated; use large-bore Yankauer suction</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>100% FiO₂</b> — immediately</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Secure airway if not yet intubated</b> — rapid sequence intubation; avoid positive pressure mask ventilation if possible</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Bronchoscopy if particulate aspiration</b> — urgent flexible bronchoscopy for solid material; rigid if large objects</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>PEEP titration</b> — start 5–8 cmH₂O; titrate up to 15 cmH₂O for refractory hypoxemia; lung-protective ventilation (TVol 6 mL/kg IBW)</span></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>Insert OG/NG tube</b> — decompress stomach to prevent ongoing aspiration</span></div><div class="step"><span class="step-n">7</span><span class="step-t"><b>Abandon elective surgery</b> — reschedule; proceed only for life-threatening cases</span></div><div class="step"><span class="step-n">8</span><span class="step-t"><b>Post-op CXR and ABG</b> — baseline assessment; bilateral infiltrates suggest pneumonitis/ARDS</span></div><div class="box warn"><p class="bp"><b>⚠ Do NOT routinely give:</b> prophylactic antibiotics (no benefit unless bacterial aspiration confirmed or suspected) · corticosteroids (no evidence of benefit in acid aspiration) · saline lavage (disperses acid further)</p></div><div class="box info"><p class="bp"><b>Monitoring:</b> ICU admission if SpO₂ &lt;90% on &lt;50% FiO₂ · serial CXR · watch for ARDS (Berlin criteria) developing 24–48h post-event</p></div>
+  </div>
+</section>
+
+<section class="em-card amber" id="brady" data-name="Bradycardia, Severe" data-sev="amber" data-cat="cardiovascular">
+  <button class="ph-hdr" onclick="tog('brady')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Cardiovascular</span>
+      <span class="ph-title">Bradycardia, Severe</span>
+    </div>
+    <span class="chevron" id="brady-c">▾</span>
+  </button>
+  <div class="ph-body" id="brady-b">
+<div class="box warn"><p class="bp"><b>Severe bradycardia:</b> HR &lt;50 bpm OR any HR with hemodynamic compromise (hypotension, ↓ CO, altered consciousness, chest pain). A relative bradycardia (HR inappropriate for clinical context) may also require treatment.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Common OR causes</p><ul class="bul"><li>Vagal stimulation (traction on peritoneum, eye, laryngoscopy)</li><li>High spinal / epidural block (≥T4)</li><li>Oculocardiac reflex (eye surgery)</li><li>β-blocker / calcium channel blocker overdose</li><li>Neostigmine/sugammadex without anticholinergic</li><li>Succinylcholine (especially 2nd dose in children)</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Sinister causes</p><ul class="bul"><li>Myocardial ischemia / inferior STEMI</li><li><b>Bezold-Jarisch reflex</b> (severe hemorrhage + vasovagal)</li><li>Hypoxia (late sign — treat immediately)</li><li>Hyperkalaemia (&gt;6.5 mEq/L)</li><li>Raised intracranial pressure (Cushing reflex)</li><li>Cardiac tamponade</li></ul></div></div><p class="sec-t">Treatment — dose-escalating approach</p><div class="box dose"><p class="bp"><b>Step 1: Atropine</b> <span class="dh">0.4–1 mg IV</span> — repeat q3–5 min; max <span class="dh">3 mg total</span> · For high spinal: atropine is first-line</p></div><div class="box dose"><p class="bp"><b>Step 2: Ephedrine</b> <span class="dh">5–10 mg IV</span> — if atropine insufficient; mixed α/β agonist</p></div><div class="box dose"><p class="bp"><b>Step 3: Epinephrine</b> <span class="dh">10–20 mcg IV bolus</span> — escalate to <span class="dh">100–200 mcg</span> if hemodynamically unstable; infusion <span class="dh">2–10 mcg/min</span> for persistent bradycardia</p></div><div class="box dose"><p class="bp"><b>Glycopyrrolate</b> <span class="dh">0.2–0.4 mg IV</span> — alternative anticholinergic; crosses placenta less than atropine</p></div><div class="box dose"><p class="bp"><b>Isoproterenol</b> <span class="dh">2–10 mcg/min infusion</span> — for β-blocker induced bradycardia; pure β-agonist</p></div><div class="step"><span class="step-n">1</span><span class="step-t"><b>Remove/treat the cause</b> — stop surgical stimulation if vagal; relieve pneumoperitoneum; reverse offending drugs</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Transcutaneous pacing</b> — for hemodynamically unstable bradycardia unresponsive to pharmacotherapy; bridge to transvenous pacing</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>ACLS if arrest</b> — asystole/PEA protocol</span></div><div class="box warn"><p class="bp"><b>⚠ Pediatric note:</b> Bradycardia in children is <i>always hypoxia until proven otherwise</i> — check airway and ventilation before giving atropine</p></div>
+  </div>
+</section>
+
+<section class="em-card amber" id="broncho" data-name="Bronchospasm, Severe" data-sev="amber" data-cat="airway">
+  <button class="ph-hdr" onclick="tog('broncho')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Airway</span>
+      <span class="ph-title">Bronchospasm, Severe</span>
+    </div>
+    <span class="chevron" id="broncho-c">▾</span>
+  </button>
+  <div class="ph-body" id="broncho-b">
+<div class="box warn"><p class="bp"><b>Severe bronchospasm</b> can rapidly cause life-threatening hypoxemia. Always exclude endobronchial intubation, kinked ETT, and tension pneumothorax before treating as bronchospasm.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Recognition</p><ul class="bul"><li><b>↑ Peak airway pressure</b> (acute, severe)</li><li>Expiratory wheeze (may be absent if severe = "silent chest")</li><li>Prolonged expiratory phase — shark fin waveform on capnograph</li><li><b>↓ SpO₂</b>, hypoxemia</li><li>Auto-PEEP / breath stacking</li><li>↑ EtCO₂ if severe hypoventilation</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Common triggers</p><ul class="bul"><li>Light anesthesia during airway manipulation / intubation</li><li>Asthma / reactive airway disease history</li><li>Active upper respiratory infection (&lt;4 weeks)</li><li>Aspiration / aspiration pneumonitis</li><li>Anaphylaxis (bronchospasm + hypotension + urticaria)</li><li>Drug reactions (NSAIDs, β-blockers, neuromuscular blocking agents)</li></ul></div></div><p class="sec-t">Immediate actions</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Confirm ETT position</b> — exclude endobronchial intubation (auscultation), kinked ETT (pass suction catheter), tension pneumothorax (chest decompression if suspected)</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>100% FiO₂ — manual ventilation</b> — assess compliance with bag; slow rate / prolonged expiratory time; squeeze bag gently to avoid air-trapping</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Deepen anesthesia</b> — propofol 1 mg/kg IV bolus; ketamine 1–2 mg/kg IV (bronchodilator); increase volatile anesthetic (sevoflurane/isoflurane are bronchodilators; avoid desflurane — can worsen bronchospasm)</span></div><div class="box dose"><p class="bp"><b>Albuterol (salbutamol)</b> MDI/nebulization: <span class="dh">4–8 puffs MDI</span> via ETT adapter or <span class="dh">2.5 mg nebulized</span> — first-line bronchodilator</p></div><div class="box dose"><p class="bp"><b>Ipratropium bromide:</b> <span class="dh">0.5 mg nebulized</span> — add to albuterol for synergistic effect</p></div><div class="box dose"><p class="bp"><b>Magnesium sulfate:</b> <span class="dh">2 g IV</span> over 20 min — for severe/refractory bronchospasm</p></div><div class="box dose"><p class="bp"><b>Epinephrine</b> (if anaphylaxis or severe): <span class="dh">10–100 mcg IV bolus</span>; infusion <span class="dh">0.01–0.1 mcg/kg/min</span> if persistent</p></div><div class="box dose"><p class="bp"><b>Methylprednisolone:</b> <span class="dh">125 mg IV</span> or hydrocortisone <span class="dh">200 mg IV</span> — not immediate effect but reduces airway inflammation (onset 4–6h)</p></div><div class="box warn"><p class="bp"><b>⚠ Desflurane:</b> strongly avoid — potent airway irritant that can worsen bronchospasm. Switch to sevoflurane or TIVA.</p></div><div class="box info"><p class="bp"><b>If refractory:</b> consider ECMO if complete bronchospasm with no ventilation · bronchoscopy to rule out mucous plug · heliox (70:30 He:O₂) to reduce airway resistance</p></div>
+  </div>
+</section>
+
+<section class="em-card red" id="ca" data-name="Cardiac Arrest" data-sev="red" data-cat="cardiovascular">
+  <button class="ph-hdr" onclick="tog('ca')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Critical</span>
+      <span class="cat-tag">Cardiovascular</span>
+      <span class="ph-title">Cardiac Arrest</span>
+    </div>
+    <span class="chevron" id="ca-c">▾</span>
+  </button>
+  <div class="ph-body" id="ca-b">
+<div class="box warn"><p class="bp"><b>Perioperative cardiac arrest has a higher survival rate than out-of-hospital arrest</b> (25–70% vs 10%) when caused by an anesthetic or surgical complication — because causes are often reversible. Identify and treat the underlying cause.</p></div><p class="sec-t">Recognition</p><ul class="bul"><li>No palpable pulse (confirm in &lt;10 seconds)</li><li>Loss of EtCO₂ waveform or sudden ↓ to near-zero</li><li>Asystole, VF, or PEA on monitor</li><li>Loss of arterial waveform (if art line in place)</li><li>Absent chest wall movement</li></ul><p class="sec-t">Immediate actions</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Call CODE / cardiac arrest team</b> — assign roles: compressions, airway, medications, documentation</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Begin high-quality CPR immediately</b> — rate 100–120/min, depth 5–6 cm, full recoil; minimize interruptions (&lt;10 sec)</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>100% FiO₂, secure airway</b> — ETT if not already placed; confirm position; avoid hyperventilation (10 breaths/min)</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Defibrillate if VF/pVT</b> — <span class="dh">200 J biphasic</span> immediately; repeat every 2 min; do not delay for IV access</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>Identify and treat reversible causes</b> — see 4H/4T below</span></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>Suspend anesthesia</b> — discontinue all anesthetic agents and succinylcholine; maintain only sedation if ROSC achieved</span></div><div class="box dose"><p class="bp"><b>Epinephrine:</b> <span class="dh">1 mg IV/IO q3–5 min</span> — for asystole/PEA/refractory VF (give after 2nd shock)</p></div><div class="box dose"><p class="bp"><b>Amiodarone:</b> <span class="dh">300 mg IV bolus</span> for refractory VF/pVT; additional <span class="dh">150 mg</span> if needed</p></div><div class="box dose"><p class="bp"><b>Calcium chloride:</b> <span class="dh">500–1000 mg IV</span> for hyperkalemia, hypocalcemia, CCB toxicity</p></div><div class="box dose"><p class="bp"><b>Sodium bicarbonate:</b> <span class="dh">1 mEq/kg IV</span> if hyperkalemia or TCA overdose</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">4H reversible causes</p><ul class="bul"><li>Hypoxia → 100% O₂, check ETT</li><li>Hypovolemia → IV fluids, blood products, vasopressors</li><li>Hypo/Hyperkalemia → calcium, insulin, dextrose</li><li>Hypothermia → active warming, ECMO</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">4T reversible causes</p><ul class="bul"><li>Tension pneumothorax → needle decompression</li><li>Tamponade → pericardiocentesis, TEE-guided</li><li>Thrombosis (PE) → systemic thrombolytics or ECMO</li><li>Toxins → lipid emulsion (LAST), flumazenil, naloxone</li></ul></div></div><div class="box info"><p class="bp"><b>ECMO-CPR (ECPR):</b> Consider early if cause is reversible and conventional ACLS failing — best outcomes with rapid ECMO deployment at ECMO-capable centers</p></div><div class="box warn"><p class="bp"><b>Perioperative-specific causes:</b> LAST · high spinal block · anaphylaxis · air embolism · malignant hyperthermia · hyperkalemia from succinylcholine · hemorrhage</p></div>
+  </div>
+</section>
+
+<section class="em-card red" id="cico" data-name="Cannot Intubate, Cannot Oxygenate (CICO)" data-sev="red" data-cat="airway">
+  <button class="ph-hdr" onclick="tog('cico')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Critical</span>
+      <span class="cat-tag">Airway</span>
+      <span class="ph-title">Cannot Intubate, Cannot Oxygenate (CICO)</span>
+    </div>
+    <span class="chevron" id="cico-c">▾</span>
+  </button>
+  <div class="ph-body" id="cico-b">
+<div class="box warn"><p class="bp"><b>CANNOT INTUBATE, CANNOT OXYGENATE (CICO) — This is a "cannot wait" emergency. Failure to act within minutes causes brain damage and death. Front of neck access (FONA) is mandatory.</b></p></div><p class="sec-t">Recognition of CICO</p><ul class="bul"><li>Failed laryngoscopy after 2–3 attempts (optimized positioning, best operator, adjuncts used)</li><li>Failed supraglottic airway to oxygenate (LMA/i-gel failed or SpO₂ unacceptably low)</li><li>Failed mask ventilation</li><li><b>SpO₂ falling despite 100% FiO₂</b></li><li>Time-critical: SpO₂ &lt;80% on 100% FiO₂ despite all non-surgical attempts = CICO</li></ul><p class="sec-t">Front of neck access (FONA) — scalpel-bougie-tube (preferred technique)</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Extend neck, identify cricothyroid membrane (CTM)</b> — midline depression inferior to thyroid cartilage; use ultrasound if immediately available; 4-finger technique if obese</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Horizontal stab incision through CTM</b> — <span class="dh">10-blade scalpel</span> — 1.5 cm horizontal cut through skin AND membrane in one motion</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Dilate the opening</b> — insert tracheal hook or finger to maintain access; do NOT let go</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Insert bougie, advance caudally</b> — feel clicks as bougie passes tracheal rings; confirms tracheal placement</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>Raiload cuffed 6.0 ETT over bougie</b> — advance to 8–10 cm at lips; inflate cuff; confirm with EtCO₂</span></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>Ventilate, confirm, secure ETT</b> — call for help; wake patient for airway evaluation vs proceed with modified plan</span></div><div class="box dose"><p class="bp"><b>Needle cricothyrotomy (bridge only):</b> <span class="dh">14G IV catheter</span> through CTM → connect to <span class="dh">15L/min O₂</span> via Y-connector; buys 20–45 min O₂; risk of barotrauma; DO NOT rely on alone</p></div><div class="box warn"><p class="bp"><b>⚠ Do not:</b> attempt a 4th laryngoscopy (delays FONA) · use needle cricothyrotomy as definitive airway · hesitate — FONA complications are manageable; cerebral hypoxia is not</p></div><div class="box info"><p class="bp"><b>Call for help simultaneously:</b> ENT/surgeon for formal surgical airway · declare "CICO" aloud to team · document all intubation attempts and adjuncts used · refer to institutional CICO algorithm</p></div><div class="box info"><p class="bp"><b>Post-CICO:</b> cancel elective cases · ICU admission · formal airway plan before extubation · refer to difficult airway service · document and disclose</p></div>
+  </div>
+</section>
+
+<section class="em-card blue" id="delay" data-name="Delayed Emergence" data-sev="blue" data-cat="neurological">
+  <button class="ph-hdr" onclick="tog('delay')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Neurological</span>
+      <span class="ph-title">Delayed Emergence</span>
+    </div>
+    <span class="chevron" id="delay-c">▾</span>
+  </button>
+  <div class="ph-body" id="delay-b">
+<div class="box info"><p class="bp"><b>Delayed emergence:</b> failure to regain consciousness or protective airway reflexes within 30–60 min of anesthetic discontinuation. A structured differential diagnosis approach is essential.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Drug-related (most common)</p><ul class="bul"><li>Residual volatile anesthetic (↑ EtCO₂, fat/elderly patients)</li><li>Opioid excess → miosis, ↓ RR, ↓ SpO₂</li><li>Benzodiazepine residual → flaccid, responsive to stimulation</li><li>Residual NMB (TOF ratio &lt;0.9)</li><li>Anticholinergic syndrome (dry, flushed, tachycardia)</li><li>Dexmedetomidine (difficult to reverse)</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Non-drug causes</p><ul class="bul"><li><b>Hypoglycemia</b> → check glucose immediately</li><li><b>Stroke / CVA</b> → focal deficits, CT/MRI urgently</li><li>Hypothermia (core temp &lt;35°C)</li><li>Hypercarbia (EtCO₂ &gt;55 mmHg)</li><li>Severe electrolyte disturbance (Na⁺, Ca²⁺, Mg²⁺)</li><li>Hepatic or renal encephalopathy</li><li>Seizure / post-ictal state</li></ul></div></div><p class="sec-t">Systematic evaluation and treatment</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Maintain airway, 100% FiO₂, monitor</b> — ensure ventilation is adequate before investigating further</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Check point-of-care glucose</b> — if &lt;60 mg/dL: <span class="dh">D50W 50 mL IV</span> immediately; repeat if no response</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Check core temperature</b> — if &lt;35°C: active rewarming; target &gt;36°C</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Review EtCO₂ and ABG</b> — hypercarbia → increase MV; check PaO₂</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>Perform TOF testing</b> — if &lt;90%: <span class="dh">sugammadex 2–4 mg/kg IV</span> or neostigmine/glycopyrrolate</span></div><div class="box dose"><p class="bp"><b>Naloxone (opioid reversal):</b> <span class="dh">40 mcg IV q2 min</span> titrate to effect; avoid large doses (pain crisis, pulmonary edema, cardiac arrest); can also give <span class="dh">0.4 mg IM</span> for slower onset</p></div><div class="box dose"><p class="bp"><b>Flumazenil (BZD reversal):</b> <span class="dh">0.2 mg IV q1 min</span> × 5 doses; max <span class="dh">1 mg</span>; short-acting — resedation risk; avoid in BZD-dependent patients (seizure risk)</p></div><div class="box dose"><p class="bp"><b>Physostigmine (anticholinergic):</b> <span class="dh">0.5–2 mg IV</span> slowly; for central anticholinergic syndrome (confusion, dry mouth, tachycardia)</p></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>Check electrolytes</b> — Na⁺, K⁺, Ca²⁺, Mg²⁺; correct abnormalities</span></div><div class="step"><span class="step-n">7</span><span class="step-t"><b>Neurological exam</b> — check pupils, focal deficits, posturing; if focal signs → urgent CT head → neurology consult</span></div><div class="box warn"><p class="bp"><b>⚠ Do not:</b> attribute delayed emergence to residual anesthetics without ruling out metabolic and neurological causes, especially in high-risk patients (elderly, cerebrovascular disease, hypotensive intraoperatively)</p></div>
+  </div>
+</section>
+
+<section class="em-card blue" id="da" data-name="Difficult Airway" data-sev="blue" data-cat="airway">
+  <button class="ph-hdr" onclick="tog('da')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Airway</span>
+      <span class="ph-title">Difficult Airway</span>
+    </div>
+    <span class="chevron" id="da-c">▾</span>
+  </button>
+  <div class="ph-body" id="da-b">
+<div class="box info"><p class="bp"><b>Difficult airway management</b> follows the ASA Difficult Airway Algorithm (updated 2022). The key decision points are: awake vs asleep intubation, and invasive vs non-invasive airway rescue.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Predictors (LEMON mnemonic)</p><ul class="bul"><li><b>L</b>ook externally — obesity, short neck, micrognathia</li><li><b>E</b>valuate 3-3-2 rule — mouth opening, hyoid-chin, hyoid-thyroid</li><li><b>M</b>allampati III/IV</li><li><b>O</b>bstruction — stridor, mass, epiglottitis</li><li><b>N</b>eck mobility — limited extension (&lt;35°)</li><li>Prior difficult intubation history (strongest predictor)</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Additional predictors</p><ul class="bul"><li>BMI &gt;35, neck circumference &gt;40 cm</li><li>Thyromental distance &lt;6 cm</li><li>Interincisor distance &lt;3 cm</li><li>Cormack-Lehane grade III/IV on prior attempt</li><li>Radiation to neck, prior airway surgery</li><li>Angioedema, epiglottitis, Ludwig's angina</li></ul></div></div><p class="sec-t">ASA Difficult Airway Algorithm — Key decision nodes</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Awake intubation if: high aspiration risk + anticipated difficult airway OR patient cannot tolerate apnea</b></span></div><div class="box dose"><p class="bp"><b>Awake fiberoptic / video-assisted technique:</b> topicalize airway (lidocaine 4% nebulized or direct + superior laryngeal nerve blocks); consider <span class="dh">dexmedetomidine 1 mcg/kg</span> over 10 min for sedation; glycopyrrolate <span class="dh">0.2 mg IV</span> to dry secretions</p></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>For asleep approach: optimize positioning (ramped/ear-to-sternal notch), pre-oxygenate to EtO₂ &gt;90%</b></span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>First laryngoscopy attempt with video laryngoscope (VL)</b> — do not persist with DL if view is poor; switch to VL early</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Limit total attempts to 3 + 1 by most experienced provider</b> — each attempt risks airway trauma, edema, and converting to CICO</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>Supraglottic airway (SGA) as rescue oxygenation</b> — i-gel, LMA Fastrach for oxygenation between attempts or as conduit for intubation</span></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>If CICO → immediately proceed to surgical airway</b> — see CICO protocol</span></div><div class="box warn"><p class="bp"><b>⚠ "Cannot intubate, can oxygenate":</b> Wake patient up if safe to do so — do not persist until CICO when case can be rescheduled with awake technique or expert consultation</p></div><div class="box info"><p class="bp"><b>Documentation:</b> video laryngoscopy images if available · Cormack-Lehane grade · adjuncts used · number of attempts · devices that worked · communicate to patient and future providers · MedicAlert bracelet recommendation</p></div>
+  </div>
+</section>
+
+<section class="em-card green" id="equip" data-name="Equipment Failure" data-sev="green" data-cat="safety">
+  <button class="ph-hdr" onclick="tog('equip')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Safety</span>
+      <span class="cat-tag">OR Safety</span>
+      <span class="ph-title">Equipment Failure</span>
+    </div>
+    <span class="chevron" id="equip-c">▾</span>
+  </button>
+  <div class="ph-body" id="equip-b">
+<div class="box warn"><p class="bp"><b>Equipment failure during anesthesia requires systematic troubleshooting while maintaining patient safety.</b> Know your backup plan before every case.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Common equipment failures</p><ul class="bul"><li>Anesthesia machine / ventilator malfunction</li><li>Oxygen pipeline failure / O₂ supply interruption</li><li>Gas supply crossover (wrong gas delivered)</li><li>Breathing circuit disconnect or leak</li><li>ETT cuff leak or herniation</li><li>Monitoring failure (SpO₂, EtCO₂, ECG, NIBP)</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Less common but high-risk</p><ul class="bul"><li>Vaporizer malfunction (overdose or underdose)</li><li>IV pump failure (vasopressor infusion stops)</li><li>Laryngoscope battery/blade failure at induction</li><li>Power failure / OR electrical outage</li><li>Suction failure</li><li>Defibrillator failure (check daily)</li></ul></div></div><p class="sec-t">Systematic approach — COVER ABCD mnemonic</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>C — Circulation check</b> — palpate pulse, check BP, ECG, arterial line if present</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>O — Oxygenation check</b> — SpO₂, FiO₂ reading; disconnect from machine and manually ventilate with self-inflating bag + O₂</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>V — Ventilation check</b> — auscultate bilateral breath sounds; check circuit connections, ETT position, cuff pressure</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>E — ETT check</b> — pass suction catheter to confirm patency; replace ETT if in doubt</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>R — Review monitors</b> — confirm artifact vs true measurement; check probe positions; use alternate monitors</span></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>A — Airway / anesthesia machine</b> — switch to backup breathing system; use draw-over or self-inflating bag with O₂ flush valve</span></div><div class="step"><span class="step-n">7</span><span class="step-t"><b>B — Breathing</b> — manual ventilation until machine issue resolved</span></div><div class="step"><span class="step-n">8</span><span class="step-t"><b>C — Call for help</b> — biomedical engineering, charge nurse, additional anesthesia provider</span></div><div class="step"><span class="step-n">9</span><span class="step-t"><b>D — Drugs</b> — verify vasopressor/anesthetic infusions are running; switch pumps if needed</span></div><div class="box dose"><p class="bp"><b>O₂ pipeline failure:</b> open E-cylinder backup (<span class="dh">~660 L at 2000 psi</span>) immediately; notify facility engineering; reduce FGF to conserve O₂; abort elective case</p></div><div class="box info"><p class="bp"><b>Prevention:</b> Pre-use checkout per FDA/ASTM standard before every case · know location of E-cylinder backup · test suction and backup laryngoscope at start of day · verify defibrillator function</p></div>
+  </div>
+</section>
+
+<section class="em-card red" id="fire-aw" data-name="Fire, Airway" data-sev="red" data-cat="safety">
+  <button class="ph-hdr" onclick="tog('fire-aw')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Critical</span>
+      <span class="cat-tag">OR Safety</span>
+      <span class="ph-title">Fire, Airway</span>
+    </div>
+    <span class="chevron" id="fire-aw-c">▾</span>
+  </button>
+  <div class="ph-body" id="fire-aw-b">
+<div class="box warn"><p class="bp"><b>AIRWAY FIRE IS A SURGICAL EMERGENCY. Remove the ETT immediately — do not delay to administer any drug.</b> Three elements must be present simultaneously (fire triad): oxidizer (O₂/N₂O) + fuel (ETT, drapes) + ignition source (laser, electrocautery, fiber optic light).</p></div><p class="sec-t">Recognition</p><ul class="bul"><li>Flames or flash visible at surgical site / in airway</li><li>Smoke or burning smell</li><li>Discoloration or charring of drapes/ETT</li><li>Unexpected patient movement or coughing</li><li>Alarm from laser safety system</li></ul><p class="sec-t">Immediate response — ACTION sequence</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>REMOVE the ETT immediately</b> — pull the burning ETT out of the airway; do not waste time on any other step first</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>STOP oxygen/N₂O flow</b> — turn off all gas flow; disconnect circuit</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>POUR saline into airway</b> — flood the airway/trachea with water or saline; cool the burn</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>REMOVE all burning/flammable materials</b> — surgeon removes drapes, packs; use CO₂ extinguisher on fire; call for fire extinguisher</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>RE-ESTABLISH airway</b> — once fire is confirmed extinguished; reintubate carefully; may be severely edematous</span></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>ASSESS burn extent</b> — rigid bronchoscopy for tracheobronchial injury; assess oropharynx, glottis, subglottis</span></div><div class="step"><span class="step-n">7</span><span class="step-t"><b>ICU admission</b> — all airway fires require ICU care; airway edema may progress for 24–48h; may require tracheostomy</span></div><div class="box warn"><p class="bp"><b>⚠ Post-fire airway:</b> The airway may be deceptively patent initially but rapidly swell. Do NOT extubate until edema risk has passed. Involve ENT/thoracic surgery early.</p></div><div class="box info"><p class="bp"><b>Prevention (ASA Task Force on OR Fire 2013):</b> Minimize FiO₂ during open airway/facial procedures (&lt;30% if possible) · allow pooled O₂ to dissipate before using electrocautery · use cuffed laser-resistant ETT · fill ETT cuff with saline (not air) during laser use · wet pack around ETT cuff</p></div>
+  </div>
+</section>
+
+<section class="em-card green" id="fire-or" data-name="Fire, Operating Room" data-sev="green" data-cat="safety">
+  <button class="ph-hdr" onclick="tog('fire-or')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Safety</span>
+      <span class="cat-tag">OR Safety</span>
+      <span class="ph-title">Fire, Operating Room</span>
+    </div>
+    <span class="chevron" id="fire-or-c">▾</span>
+  </button>
+  <div class="ph-body" id="fire-or-b">
+<div class="box warn"><p class="bp"><b>OR fire requires immediate activation of RACE protocol.</b> Anesthesia provider is responsible for the patient — do not abandon.</p></div><p class="sec-t">Recognition</p><ul class="bul"><li>Visible flames or smoke</li><li>Burning smell (plastic, drapes, tissue)</li><li>Fire alarm activation</li><li>Unexplained ↑ room temperature</li></ul><p class="sec-t">RACE protocol — simultaneous team actions</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>RESCUE — remove patients from immediate danger</b> — anesthesiologist disconnects patient from gases; masks ventilate if needed; prepare to evacuate</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>ALARM — pull fire alarm / call fire department (911)</b> — announce location and size of fire over PA; notify OR charge nurse</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>CONTAIN — close OR doors to confine fire</b> — do NOT open windows (feeds fire with O₂); turn off anesthesia machine gases</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>EXTINGUISH or EVACUATE</b> — use CO₂ fire extinguisher (safe around patients) for small, contained fires; do NOT use halon near patient (toxic fumes); evacuate if fire is not extinguished within 30 seconds</span></div><p class="sec-t">Anesthesia-specific actions</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Disconnect all gas supplies</b> — close O₂, N₂O, air pipeline valves; turn off vaporizer</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Switch to manual ventilation with room air</b> — self-inflating bag if O₂ supply interrupted; avoid adding O₂ to a burning environment</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Patient evacuation</b> — move patient on OR table or transfer board; anesthesiologist maintains airway during evacuation; have emergency drugs/airway kit ready</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Document and report</b> — per institutional policy; risk management and fire marshal investigation</span></div><div class="box info"><p class="bp"><b>Prevention:</b> Never allow O₂-enriched environment under drapes · minimize pooling of O₂ around surgical field · wet non-flammable drapes when using electrocautery near O₂ source · maintain clear evacuation routes · all staff trained in RACE annually</p></div>
+  </div>
+</section>
+
+<section class="em-card red" id="hem" data-name="Hemorrhage, Massive" data-sev="red" data-cat="cardiovascular">
+  <button class="ph-hdr" onclick="tog('hem')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Critical</span>
+      <span class="cat-tag">Cardiovascular</span>
+      <span class="ph-title">Hemorrhage, Massive</span>
+    </div>
+    <span class="chevron" id="hem-c">▾</span>
+  </button>
+  <div class="ph-body" id="hem-b">
+<div class="box warn"><p class="bp"><b>Massive hemorrhage</b> is defined as blood loss &gt;150 mL/min, &gt;10 mL/kg in 10 minutes, loss of entire blood volume in 24h, or any hemorrhage causing hemodynamic instability. Activate Massive Transfusion Protocol (MTP) early.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Recognition</p><ul class="bul"><li><b>Hypotension</b> (SBP &lt;90 or MAP &lt;65)</li><li>Tachycardia</li><li>Visible blood loss + surgical field</li><li>Falling Hgb on ABG/point-of-care</li><li>Metabolic acidosis, ↑ lactate</li><li>Coagulopathy on TEG/ROTEM</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Damage control endpoints</p><ul class="bul"><li>MAP ≥50 mmHg (permissive hypotension until surgical control)</li><li>Exception: TBI, aortic pathology → MAP ≥80</li><li>Hgb ≥7 g/dL (≥10 if cardiac disease)</li><li>Temperature &gt;35°C</li><li>pH &gt;7.25, base excess &lt;-6</li><li>Fibrinogen &gt;1.5–2 g/L, INR &lt;1.5</li></ul></div></div><p class="sec-t">Treatment — simultaneous actions</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>CALL — activate MTP immediately</b> — do not wait for labs; early activation saves lives</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>CONTROL — surgical hemorrhage control</b> — direct pressure, packing, tourniquet, damage control surgery; notify surgeon</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>ACCESS — large bore IV × 2 + arterial line</b> — consider IO if IV access delayed; use rapid infuser/Level 1</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>TRANSFUSE — balanced resuscitation 1:1:1</b> — pRBC : FFP : platelets (<span class="dh">1:1:1 ratio</span>); target 1 unit FFP per unit pRBC</span></div><div class="box dose"><p class="bp"><b>Tranexamic acid (TXA):</b> <span class="dh">1 g IV</span> over 10 min THEN <span class="dh">1 g IV</span> over 8h — give within 3h of injury onset; reduces mortality; avoid if &gt;3h post-injury (↑ thrombosis risk)</p></div><div class="box dose"><p class="bp"><b>Calcium (each 4–6 units blood products):</b> <span class="dh">1 g calcium chloride IV</span> or <span class="dh">3 g calcium gluconate IV</span> — citrate in blood products chelates ionized calcium</p></div><div class="box dose"><p class="bp"><b>Fibrinogen concentrate / cryoprecipitate:</b> target fibrinogen &gt;1.5 g/L; <span class="dh">3–4 g fibrinogen concentrate</span> or <span class="dh">10 units cryoprecipitate</span> if &lt;1.5 g/L</p></div><div class="box dose"><p class="bp"><b>rFVIIa (last resort):</b> <span class="dh">90–120 mcg/kg IV</span> for refractory coagulopathy; risk of thromboembolism; discuss with hematology</p></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>WARM — prevent hypothermia</b> — fluid warmer, warming blanket, warm OR; hypothermia worsens coagulopathy</span></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>MONITOR — TEG/ROTEM guided</b> — use viscoelastic testing to guide specific component therapy; avoid empiric over-transfusion</span></div><div class="box warn"><p class="bp"><b>⚠ Avoid crystalloid overload:</b> &gt;1.5 L normal saline worsens coagulopathy (dilutional) and metabolic acidosis (hyperchloremic). Balanced crystalloids (LR, PlasmaLyte) preferred. Colloids are not superior to blood products.</p></div>
+  </div>
+</section>
+
+<section class="em-card amber" id="hap" data-name="High Airway Pressure" data-sev="amber" data-cat="airway">
+  <button class="ph-hdr" onclick="tog('hap')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Airway</span>
+      <span class="ph-title">High Airway Pressure</span>
+    </div>
+    <span class="chevron" id="hap-c">▾</span>
+  </button>
+  <div class="ph-body" id="hap-b">
+<div class="box info"><p class="bp"><b>Acute ↑ peak airway pressure</b> (&gt;40 cmH₂O or sudden rise from baseline) requires systematic differential diagnosis. Always disconnect from ventilator and manually ventilate first.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Patient-related causes</p><ul class="bul"><li><b>Bronchospasm</b> — wheeze, prolonged expiration</li><li><b>Endobronchial intubation</b> — right side breath sounds only</li><li><b>Tension pneumothorax</b> — ↓ breath sounds, hypotension, tracheal deviation</li><li><b>Laryngospasm</b> (after extubation)</li><li>Pulmonary edema — pink frothy sputum</li><li>Mucous plug — sudden, often with complete obstruction</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Circuit/Equipment causes</p><ul class="bul"><li><b>Kinked ETT</b> — cannot pass suction catheter</li><li>ETT cuff herniation over tip</li><li>Biting ETT (patient movement)</li><li>Water in breathing circuit</li><li>Circuit obstruction / valve malfunction</li><li>Inadequate expiratory time (auto-PEEP)</li></ul></div></div><p class="sec-t">Systematic approach</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Disconnect patient from ventilator</b> — manually ventilate with self-inflating bag; if pressure is still high → patient cause; if pressure resolves → machine/circuit cause</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Pass suction catheter down ETT</b> — confirms patency (no kink); clears mucous plug; if cannot pass → kink or herniated cuff → replace ETT</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Auscultate bilateral chest</b> — if unilateral → endobronchial or pneumothorax → pull ETT back or needle decompress</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Check ETT position on capnograph and direct laryngoscopy</b> — confirm ETT at lips (21–23 cm in adults); retract if too deep</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>Evaluate for tension pneumothorax</b> — if suspected (↓ breath sounds + ↓ BP): immediate <span class="dh">needle decompression 2nd ICS MCL</span> or finger thoracostomy; chest tube after stabilization</span></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>Treat bronchospasm if confirmed</b> — see bronchospasm protocol; deepen anesthesia, bronchodilators</span></div><div class="box dose"><p class="bp"><b>Auto-PEEP / air trapping:</b> disconnect circuit for 30–60 sec (allow complete exhalation); reduce RR, ↑ expiratory time (I:E 1:3 to 1:4); consider <span class="dh">NaHCO₃</span> if severe respiratory acidosis develops</p></div><div class="box warn"><p class="bp"><b>⚠ Do not increase tidal volume</b> to overcome high airway pressure — this worsens barotrauma. Identify and treat the cause.</p></div>
+  </div>
+</section>
+
+<section class="em-card amber" id="hkpp" data-name="Hyperkalemia, Severe" data-sev="amber" data-cat="metabolic">
+  <button class="ph-hdr" onclick="tog('hkpp')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Metabolic</span>
+      <span class="ph-title">Hyperkalemia, Severe</span>
+    </div>
+    <span class="chevron" id="hkpp-c">▾</span>
+  </button>
+  <div class="ph-body" id="hkpp-b">
+<div class="box warn"><p class="bp"><b>Severe hyperkalemia (K⁺ &gt;6.5 mEq/L) with ECG changes is a life-threatening emergency.</b> Cardiac arrhythmias and arrest can occur without warning. Prioritize membrane stabilization first.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">ECG changes (in order of severity)</p><ul class="bul"><li>Peaked T waves (earliest — K⁺ ~5.5–6.5)</li><li>Prolonged PR interval</li><li>Widened QRS (&gt;120 ms)</li><li>Flattened/absent P waves</li><li>Sine-wave pattern</li><li>VF / asystole (K⁺ &gt;8–9 mEq/L)</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">OR causes</p><ul class="bul"><li>Succinylcholine in at-risk patients (burns, crush, denervation, myopathy)</li><li>Massive transfusion (stored blood, K⁺ 20–30 mEq/L)</li><li>Rhabdomyolysis / MH / LAST</li><li>Renal failure (preexisting)</li><li>Metabolic acidosis (K⁺ shifts extracellularly)</li><li>Iatrogenic: IV KCl inadvertent bolus</li></ul></div></div><p class="sec-t">Treatment — tiered approach</p><div class="box dose"><p class="bp"><b>1. Membrane stabilization (immediate, if ECG changes):</b><br>Calcium chloride 10%: <span class="dh">500–1000 mg (5–10 mL) IV</span> over 2–5 min; onset 1–3 min; repeat in 5 min if ECG unchanged<br>OR calcium gluconate: <span class="dh">3 g (30 mL of 10%) IV</span> over 2–5 min (less CaCl₂ bioavailability)</p></div><div class="box dose"><p class="bp"><b>2. Shift K⁺ intracellularly:</b><br>Insulin: <span class="dh">10 units regular IV</span> + dextrose <span class="dh">25 g (D50W 50 mL)</span> simultaneously; onset 15–30 min; duration 4–6h<br>NaHCO₃: <span class="dh">50–100 mEq IV</span> over 5 min if acidotic; shifts K⁺ intracellularly<br>Albuterol: <span class="dh">10–20 mg nebulized</span> or <span class="dh">0.5 mg IV</span> — shifts K⁺ into cells via β₂ (additive to insulin)</p></div><div class="box dose"><p class="bp"><b>3. Remove K⁺ from body (slower onset):</b><br>Furosemide: <span class="dh">40–80 mg IV</span> if adequate renal function<br>Kayexalate / patiromer: PO/PR — NOT useful acutely (onset hours)<br>Hemodialysis: most effective for severe/refractory hyperkalemia</p></div><div class="box warn"><p class="bp"><b>⚠ Succinylcholine contraindicated</b> in: burns (&gt;24h post), crush injuries, upper/lower motor neuron lesions, prolonged immobilization, rhabdomyolysis, hyperkalemia. Use rocuronium + sugammadex instead.</p></div><div class="box info"><p class="bp"><b>Post-treatment monitoring:</b> Repeat K⁺ q30–60 min · ECG continuous · watch for rebound hypoglycemia after insulin · consider transfer to ICU for ongoing management</p></div>
+  </div>
+</section>
+
+<section class="em-card amber" id="htn" data-name="Hypertension, Severe" data-sev="amber" data-cat="cardiovascular">
+  <button class="ph-hdr" onclick="tog('htn')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Cardiovascular</span>
+      <span class="ph-title">Hypertension, Severe</span>
+    </div>
+    <span class="chevron" id="htn-c">▾</span>
+  </button>
+  <div class="ph-body" id="htn-b">
+<div class="box info"><p class="bp"><b>Severe intraoperative hypertension:</b> SBP &gt;180 mmHg or MAP &gt;130 mmHg, or acute ↑ &gt;20% from baseline causing end-organ threat. Common — most cases are reactive to inadequate anesthesia depth.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Common causes</p><ul class="bul"><li><b>Light anesthesia</b> — most common; pain, laryngoscopy, surgical stimulation</li><li>Preexisting uncontrolled hypertension</li><li>Endogenous catecholamines (anxiety, light anesthesia)</li><li>Hypercarbia / hypoxia (compensatory)</li><li>Bladder distension</li><li>Tourniquet pain (after 90 min)</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Dangerous/must-not-miss causes</p><ul class="bul"><li><b>Pheochromocytoma</b> — paroxysmal, extreme HTN</li><li><b>Aortic dissection</b> — chest/back pain, pulse differential</li><li>Raised ICP (Cushing reflex — + bradycardia)</li><li>Aortic cross-clamp (acute, surgical)</li><li>Inadvertent vasopressor overdose</li><li>Clonidine rebound (missed dose)</li></ul></div></div><p class="sec-t">Treatment — stepwise</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Deepen anesthesia first</b> — increase volatile agent or propofol infusion; ensure adequate analgesia (opioid bolus); most cases resolve</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Remove triggering stimulus</b> — ask surgeon to pause; relieve bladder; reduce tourniquet pressure if possible</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Treat reversible causes</b> — correct hypercarbia, hypoxia, bladder distension</span></div><div class="box dose"><p class="bp"><b>Labetalol (α+β blocker):</b> <span class="dh">5–10 mg IV</span> — repeat q5 min; max <span class="dh">300 mg/day</span>; onset 5 min; good for tachycardia + HTN; avoid in asthma/severe bradycardia</p></div><div class="box dose"><p class="bp"><b>Hydralazine:</b> <span class="dh">5–10 mg IV</span> — onset 5–20 min; duration 2–4h; useful in pregnancy; tachycardia common</p></div><div class="box dose"><p class="bp"><b>Nicardipine:</b> <span class="dh">0.5–2 mg IV bolus</span> or infusion <span class="dh">5–15 mg/hr</span> — excellent for hypertensive urgency; no negative inotropy</p></div><div class="box dose"><p class="bp"><b>Esmolol:</b> <span class="dh">500 mcg/kg IV load</span> then <span class="dh">50–200 mcg/kg/min infusion</span> — ultra-short acting β-blocker; ideal for tachycardia-predominant HTN</p></div><div class="box dose"><p class="bp"><b>Nitroglycerin:</b> <span class="dh">100–200 mcg IV bolus</span> or <span class="dh">0.25–5 mcg/kg/min infusion</span> — preferred for cardiac ischemia-related HTN; reduce preload; avoid in RV failure</p></div><div class="box dose"><p class="bp"><b>Phentolamine (pheochromocytoma):</b> <span class="dh">1–5 mg IV</span> — α-blocker of choice; must rule out pheochromocytoma if paroxysmal unexplained HTN</p></div><div class="box warn"><p class="bp"><b>⚠ Do not aggressively lower BP in:</b> acute ischemic stroke (target &lt;185/110 if thrombolytics planned) · carotid endarterectomy (cerebral autoregulation disrupted) · raised ICP (maintain MAP for CPP)</p></div>
+  </div>
+</section>
+
+<section class="em-card amber" id="hyptn" data-name="Hypotension, Severe" data-sev="amber" data-cat="cardiovascular">
+  <button class="ph-hdr" onclick="tog('hyptn')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Cardiovascular</span>
+      <span class="ph-title">Hypotension, Severe</span>
+    </div>
+    <span class="chevron" id="hyptn-c">▾</span>
+  </button>
+  <div class="ph-body" id="hyptn-b">
+<div class="box warn"><p class="bp"><b>Severe intraoperative hypotension</b> (SBP &lt;80 or MAP &lt;65, or ↓ &gt;20% from baseline) is independently associated with myocardial injury, AKI, and 30-day mortality. Treat aggressively while identifying the cause.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Distributive (vasodilatory)</p><ul class="bul"><li>Anesthetic agents (propofol, volatile, neuraxial)</li><li>Anaphylaxis (urticaria + bronchospasm)</li><li>Septic shock (fever, tachycardia, warm skin)</li><li>Adrenal insufficiency (steroid-dependent patients)</li><li>High spinal/epidural block</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Obstructive / cardiogenic</p><ul class="bul"><li>Tension pneumothorax</li><li>Cardiac tamponade (↑ CVP, ↓ pulse pressure)</li><li>Massive PE (↓ EtCO₂, RV strain)</li><li>MI / cardiogenic shock (ST changes, ↓ CO)</li><li>Severe bradycardia (see bradycardia protocol)</li><li>Hypovolemia (hemorrhage, fluid loss)</li></ul></div></div><p class="sec-t">Treatment — simultaneous cause + support</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Reduce anesthetic depth</b> — most common cause; reduce volatile agent; reduce propofol infusion rate</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Fluid bolus</b> — <span class="dh">250–500 mL balanced crystalloid</span> IV rapidly; repeat up to 1–1.5 L; use ultrasound or PLR to assess fluid responsiveness</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Trendelenburg / leg elevation</b> — autotransfusion; useful while vasopressors are being prepared</span></div><div class="box dose"><p class="bp"><b>Phenylephrine:</b> <span class="dh">50–200 mcg IV bolus</span> or <span class="dh">0.5–2 mcg/kg/min infusion</span> — pure α-agonist; first-line for vasodilatory hypotension in normo/tachycardic patient; avoid if bradycardic</p></div><div class="box dose"><p class="bp"><b>Ephedrine:</b> <span class="dh">5–10 mg IV</span> — mixed α/β; preferred if bradycardia + hypotension; commonly used in obstetric spinal</p></div><div class="box dose"><p class="bp"><b>Norepinephrine:</b> <span class="dh">0.05–0.5 mcg/kg/min infusion</span> — first-line vasopressor for distributive/septic shock; use central line if prolonged</p></div><div class="box dose"><p class="bp"><b>Vasopressin:</b> <span class="dh">0.03–0.04 units/min infusion</span> — adjunct to norepinephrine in refractory shock; useful in high-spinal, anaphylaxis</p></div><div class="box dose"><p class="bp"><b>Epinephrine:</b> <span class="dh">10–100 mcg IV bolus</span> or <span class="dh">0.01–0.3 mcg/kg/min infusion</span> — for anaphylaxis, cardiogenic shock, refractory hypotension</p></div><div class="box dose"><p class="bp"><b>Hydrocortisone:</b> <span class="dh">200 mg IV</span> for suspected adrenal insufficiency (steroid-dependent patients, septic shock refractory to 2 vasopressors)</p></div><div class="box warn"><p class="bp"><b>⚠ If cause unknown:</b> TEE/TTE immediately — differentiates hypovolemia (collapsed LV), tamponade (fluid + RV collapse), PE (dilated RV), MI (regional wall motion abnormalities)</p></div>
+  </div>
+</section>
+
+<section class="em-card amber" id="hypox" data-name="Hypoxemia" data-sev="amber" data-cat="airway">
+  <button class="ph-hdr" onclick="tog('hypox')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Airway</span>
+      <span class="ph-title">Hypoxemia</span>
+    </div>
+    <span class="chevron" id="hypox-c">▾</span>
+  </button>
+  <div class="ph-body" id="hypox-b">
+<div class="box warn"><p class="bp"><b>Intraoperative hypoxemia (SpO₂ &lt;92% or PaO₂ &lt;60 mmHg on FiO₂ &gt;0.4)</b> is immediately life-threatening. Increase FiO₂ first, then find the cause.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Airway causes</p><ul class="bul"><li><b>Esophageal intubation</b> — no EtCO₂, ↑ gastric insufflation</li><li><b>Endobronchial intubation</b> — right-sided breath sounds only</li><li>ETT obstruction (kink, mucous plug, blood)</li><li>Bronchospasm / laryngospasm</li><li>Upper airway obstruction (post-extubation)</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Parenchymal / circulatory causes</p><ul class="bul"><li>Atelectasis (most common) — compression, resorption</li><li>Pulmonary edema (cardiogenic or non-cardiogenic)</li><li>Pneumothorax (tension or simple)</li><li>Aspiration pneumonitis</li><li>Pulmonary embolism (↑ dead space, ↓ PaO₂)</li><li>R→L shunt (intracardiac — PFO, ASD, VSD)</li></ul></div></div><p class="sec-t">Systematic approach — DOPES mnemonic</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>D — Displacement:</b> confirm ETT is in trachea (EtCO₂ waveform) and at correct depth (21–23 cm at lips in adults); direct laryngoscopy if unsure</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>O — Obstruction:</b> pass suction catheter; clear secretions; check for kink</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>P — Pneumothorax:</b> auscultate; if suspected → needle decompression; confirm with ultrasound or CXR</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>E — Equipment:</b> check O₂ flow, FiO₂ reading, circuit integrity, ventilator settings</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>S — Stacking (auto-PEEP):</b> disconnect circuit, allow full exhalation; reduce RR, ↑ I:E ratio</span></div><div class="box dose"><p class="bp"><b>100% FiO₂ first:</b> always maximally oxygenate while troubleshooting<br><b>PEEP:</b> titrate <span class="dh">5–15 cmH₂O</span> for atelectasis/ARDS<br><b>Recruitment maneuver:</b> <span class="dh">40 cmH₂O × 40 seconds</span> for refractory atelectasis (avoid in hypotension or pneumothorax)</p></div><div class="box dose"><p class="bp"><b>If pulmonary edema:</b> furosemide <span class="dh">40–80 mg IV</span>; PEEP <span class="dh">10–15 cmH₂O</span>; reduce fluids; nitroglycerin infusion<br><b>If ARDS criteria met:</b> lung-protective ventilation (TVol <span class="dh">6 mL/kg IBW</span>, plateau &lt;30 cmH₂O)</p></div><div class="box info"><p class="bp"><b>ABG-guided management:</b> SpO₂ alone can be falsely reassuring (methemoglobin, carboxyhemoglobin). Obtain ABG for accurate PaO₂/FiO₂ ratio and shunt fraction estimation in persistent hypoxemia.</p></div>
+  </div>
+</section>
+
+<section class="em-card red" id="laryngo" data-name="Laryngospasm" data-sev="red" data-cat="airway">
+  <button class="ph-hdr" onclick="tog('laryngo')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Critical</span>
+      <span class="cat-tag">Airway</span>
+      <span class="ph-title">Laryngospasm</span>
+    </div>
+    <span class="chevron" id="laryngo-c">▾</span>
+  </button>
+  <div class="ph-body" id="laryngo-b">
+<div class="box warn"><p class="bp"><b>Laryngospasm</b> — involuntary sustained closure of the vocal cords — is the most common critical respiratory event in pediatric anesthesia. Can cause complete obstruction, hypoxemia, cardiac arrest, and negative pressure pulmonary edema within minutes.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Recognition</p><ul class="bul"><li><b>Partial:</b> high-pitched inspiratory stridor ("crowing"), ↓ SpO₂, ↑ respiratory effort</li><li><b>Complete:</b> absent breath sounds, paradoxical chest-abdominal motion ("see-saw"), no airflow on capnography</li><li>Clenched jaw, difficulty with bag-mask ventilation</li><li>Hypoxemia progressing to bradycardia (especially pediatric)</li><li>Often at emergence from anesthesia or during light plane</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Risk factors</p><ul class="bul"><li>Pediatric age (&lt;5 years — highest risk)</li><li>Active/recent URTI (&lt;4 weeks)</li><li>Secretions/blood in airway</li><li>Second-hand smoke exposure</li><li>Light plane of anesthesia at airway manipulation</li><li>Airway surgery (tonsillectomy, adenoidectomy)</li></ul></div></div><p class="sec-t">Treatment — escalating approach</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>100% FiO₂, remove stimulation</b> — stop all airway stimulation; call for help; tilt OR table, extend neck</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Jaw thrust + CPAP 20–40 cmH₂O</b> — Larson maneuver: bilateral pressure in laryngospasm notch (posterior to mandibular ramus at mastoid); may break partial laryngospasm</span></div><div class="box dose"><p class="bp"><b>Step 3 — Propofol (partial laryngospasm):</b> <span class="dh">0.5–1 mg/kg IV</span> — deepens anesthesia and relaxes larynx; use if IV access available and SpO₂ &gt;90%</p></div><div class="box dose"><p class="bp"><b>Step 4 — Succinylcholine (complete/refractory):</b><br>IV: <span class="dh">0.1–0.5 mg/kg IV</span> (low-dose for partial) or <span class="dh">1–1.5 mg/kg IV</span> (complete/full paralysis)<br>IM: <span class="dh">4 mg/kg IM</span> deltoid (max 200 mg) — if NO IV access; onset 60–90 sec</p></div><div class="box dose"><p class="bp"><b>Step 5 — Atropine:</b> <span class="dh">0.02 mg/kg IV/IM</span> (min 0.1 mg) — for bradycardia secondary to hypoxia, especially in children; give before succinylcholine if hemodynamically unstable</p></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>If SpO₂ &lt;80% with succinylcholine given</b> — perform direct laryngoscopy and intubate; ACLS if cardiac arrest</span></div><div class="box warn"><p class="bp"><b>⚠ Negative pressure pulmonary edema (NPPE):</b> After laryngospasm resolves, assess for pink frothy sputum, ↓ SpO₂, bilateral crackles — treat with 100% O₂, PEEP, furosemide, ICU admission if severe. More common in young muscular males.</p></div>
+  </div>
+</section>
+
+<section class="em-card red" id="last" data-name="Local Anesthetic Systemic Toxicity (LAST)" data-sev="red" data-cat="metabolic">
+  <button class="ph-hdr" onclick="tog('last')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Critical</span>
+      <span class="cat-tag">Metabolic/Drug</span>
+      <span class="ph-title">Local Anesthetic Systemic Toxicity (LAST)</span>
+    </div>
+    <span class="chevron" id="last-c">▾</span>
+  </button>
+  <div class="ph-body" id="last-b">
+<div class="box warn"><p class="bp"><b>LOCAL ANESTHETIC SYSTEMIC TOXICITY (LAST) — a potentially fatal complication of regional anesthesia.</b> Bupivacaine carries the highest cardiac toxicity risk. Presentation may be delayed up to 30 minutes after injection.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">CNS symptoms (early)</p><ul class="bul"><li>Perioral/tongue numbness, metallic taste</li><li>Tinnitus, visual disturbances</li><li>Dizziness, agitation, confusion</li><li>Dysarthria, muscle twitching</li><li><b>Grand mal seizure</b></li><li>Loss of consciousness, coma</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Cardiovascular symptoms (late/severe)</p><ul class="bul"><li>Sinus bradycardia, widened QRS</li><li>Ventricular arrhythmias (VT, VF)</li><li><b>Refractory cardiac arrest</b></li><li>Progressive hypotension → cardiovascular collapse</li><li>Bupivacaine: arrhythmias may occur BEFORE CNS symptoms</li><li>Cardiac toxicity may have delayed onset</li></ul></div></div><p class="sec-t">Immediate actions</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>STOP local anesthetic injection immediately</b></span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Call for help; call ACMT Toxicology Hotline: 1-800-222-1222</b> (as backup to MHAUS for LAST)</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>100% FiO₂, secure airway, manage seizure</b> — benzodiazepines <span class="dh">midazolam 1–2 mg IV</span> for seizure; propofol ONLY in small dose if lipid emulsion already available (do not substitute propofol for lipid emulsion); avoid phenytoin (worsens cardiac toxicity)</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>ACLS — Modified for LAST</b> — epinephrine: reduce dose to ≤1 mcg/kg IV; avoid vasopressin, calcium channel blockers, β-blockers; prolonged CPR may be needed (LA redistributes)</span></div><div class="box dose"><p class="bp"><b>LIPID EMULSION THERAPY (20% Intralipid) — give IMMEDIATELY:</b><br>Bolus: <span class="dh">1.5 mL/kg IV</span> over 1 min (≈100 mL for 70 kg patient)<br>Infusion: <span class="dh">0.25 mL/kg/min</span> — continue until hemodynamic stability for ≥15 min<br>If no response at 5 min: repeat bolus <span class="dh">1.5 mL/kg</span>; double infusion to <span class="dh">0.5 mL/kg/min</span><br>Max dose: <span class="dh">12 mL/kg</span> in first 30 min</p></div><div class="box warn"><p class="bp"><b>⚠ Propofol is NOT a substitute for lipid emulsion</b> — contains 10% lipid only, not 20%, and has direct cardiac depressant properties. It may be used in small doses for seizure if airway is secure and Intralipid is already started.</p></div><div class="box info"><p class="bp"><b>ECMO:</b> Consider early if refractory cardiovascular collapse — LAST has excellent survival with ECMO support. Contact ECMO-capable center immediately if resuscitation is prolonged.</p></div><div class="box info"><p class="bp"><b>Lipid emulsion availability:</b> Must be immediately accessible wherever regional anesthesia is performed. Check expiration dates quarterly. Stock 500 mL 20% lipid emulsion.</p></div>
+  </div>
+</section>
+
+<section class="em-card red" id="mh" data-name="Malignant Hyperthermia (MH)" data-sev="red" data-cat="metabolic">
+  <button class="ph-hdr" onclick="tog('mh')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Critical</span>
+      <span class="cat-tag">Metabolic/Drug</span>
+      <span class="ph-title">Malignant Hyperthermia (MH)</span>
+    </div>
+    <span class="chevron" id="mh-c">▾</span>
+  </button>
+  <div class="ph-body" id="mh-b">
+<div class="box warn"><p class="bp"><b>MHAUS 24/7 Emergency Hotline: <span class="dh">1-800-644-9737</span></b> — call immediately when MH is suspected. Available 24h/day, every day. Have patient weight (kg), triggering agents, and current vitals ready.</p></div><div class="box info"><p class="bp"><b>Key principle:</b> Hyperthermia is a LATE sign — act on unexplained ↑ EtCO₂ and tachycardia. Do NOT wait for fever to initiate treatment. Every minute of delay worsens prognosis.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Early signs — act on these FIRST</p><ul class="bul"><li><b>↑ EtCO₂ &gt;55 mmHg unexplained</b> despite ↑ minute ventilation — often the FIRST sign</li><li>Unexplained sinus tachycardia</li><li><b>Masseter muscle rigidity (MMR)</b> / jaw tightness — especially after succinylcholine</li><li>Tachypnea, diaphoresis (~20%)</li><li>Mixed metabolic + respiratory acidosis on ABG</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Late / severe signs</p><ul class="bul"><li><b>Core temp rise &gt;0.5°C per 15 min</b>, often &gt;40°C</li><li>Generalized rigidity <b>persisting despite non-depolarizing NMBs</b></li><li>Cola/dark urine (myoglobinuria)</li><li>CK &gt;10,000 U/L (peaks 12–24h)</li><li>Hyperkalemia with peaked T-waves</li><li>Ventricular arrhythmias, DIC, multi-organ failure</li></ul></div></div><div class="box warn"><p class="bp"><b>⚠ Key differentiator:</b> Muscle rigidity that persists after a non-depolarizing NMB is strongly suggestive of MH. It is relieved ONLY by dantrolene — not by additional neuromuscular blockade.</p></div><p class="sec-t">Immediate actions — first 5–10 minutes</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Call for help + call MHAUS 1-800-644-9737</b> — additional anesthesia provider, charge RN, surgeon; activate institutional MH emergency protocol</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Discontinue ALL triggering agents</b> — stop all volatile anesthetics (sevoflurane, isoflurane, desflurane, methoxyflurane) and succinylcholine immediately</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Turn off vaporizer</b> — switch to high fresh gas flow ≥10 L/min 100% O₂; replace with fresh disposable anesthesia circuit if available</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Switch to TIVA</b> — propofol ± opioid ± ketamine; nitrous oxide and xenon are NOT MH triggers but stop to maximize FiO₂</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>Hyperventilate</b> — increase minute ventilation 2–3× baseline; target normocapnia</span></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>Terminate surgery as soon as safely possible</b> — notify surgeon; close/pack wound</span></div><div class="step"><span class="step-n">7</span><span class="step-t"><b>Activate MH cart/kit</b> — bring dantrolene to bedside immediately; assign dedicated staff solely to reconstitute vials</span></div><div class="step"><span class="step-n">8</span><span class="step-t"><b>Secure IV access and monitoring</b> — large-bore peripheral IV ×2; arterial line for continuous BP and serial ABGs; Foley catheter for urine output and myoglobinuria</span></div><p class="sec-t">Dantrolene protocol — only specific pharmacological treatment</p><div class="box info"><p class="bp"><b>Mechanism:</b> Antagonizes RyR1 (ryanodine receptor type 1) → inhibits Ca²⁺ release from sarcoplasmic reticulum → terminates hypermetabolism and rigidity.</p></div><div class="box dose"><p class="bp"><b>LOADING DOSE:</b> <span class="dh">2.5 mg/kg IV bolus</span> ASAP — based on actual body weight (ABW)<br>Repeat <span class="dh">2.5 mg/kg IV every 5 minutes</span> until EtCO₂ ↓, HR ↓, rigidity ↓, temperature stabilizing<br><b>Maximum: <span class="dh">10 mg/kg</span></b> (up to 20 mg/kg in refractory cases). No improvement after 10 mg/kg → reconsider diagnosis.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Dantrium® / Revonto®</p><ul class="bul"><li>20 mg / vial</li><li>60 mL sterile water per vial — shake until clear</li><li>May need 12+ vials — assign 2 staff concurrently</li><li>36 vials must be immediately available (MHAUS/EMHG)</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Ryanodex®</p><ul class="bul"><li>250 mg / vial</li><li>5 mL sterile water — uniform orange suspension</li><li>Significantly faster reconstitution</li><li>Preferred when time is critical or staffing is limited</li></ul></div></div><div class="box dose"><p class="bp"><b>MAINTENANCE:</b> <span class="dh">1 mg/kg IV q4–6h</span> for 24–48h after last signs of MH<br>Fulminant: continuous infusion <span class="dh">0.25 mg/kg/hr</span><br>Oral transition: dantrolene <span class="dh">4–8 mg/kg/day PO</span> divided q6h when enteral route available</p></div><div class="box warn"><p class="bp"><b>⚠ CCB interaction:</b> Verapamil + dantrolene → life-threatening hyperkalemia and cardiac arrest. Do NOT withhold dantrolene if CCBs already given — proceed with close monitoring. Avoid prophylactic CCBs.</p></div><p class="sec-t">Supportive care — concurrent with dantrolene</p><ul class="bul"><li><b>Temperature:</b> Active cooling if &gt;38.5°C — ice packs (axilla, groin, neck), cold IV crystalloids <span class="dh">20 mL/kg at 4°C</span>, cooling blanket. STOP when &lt;38°C (prevent overshoot).</li><li><b>Acidosis:</b> NaHCO₃ <span class="dh">1–2 mEq/kg IV</span> if pH &lt;7.2; hyperventilate 2–3× baseline MV</li><li><b>Hyperkalemia:</b> Calcium gluconate <span class="dh">10 mL (3g) IV</span>; insulin <span class="dh">0.1 units/kg IV</span> + dextrose <span class="dh">25g</span>; albuterol <span class="dh">2.5–5 mg nebulized</span></li><li><b>Arrhythmias:</b> Correct K⁺ and acidosis first; amiodarone preferred; avoid calcium channel blockers</li><li><b>Renal:</b> Target UO ≥2 mL/kg/hr; aggressive IVF; furosemide PRN; monitor for myoglobin-induced ATN</li><li><b>Serial labs:</b> ABG q30 min · BMP q1–2h · CK q4–6h · coagulation (DIC screen) · LFTs daily · serum and urine myoglobin</li></ul><p class="sec-t">Post-acute: ICU care, weaning, and follow-up</p><ul class="bul"><li>ICU admission mandatory if dantrolene given — minimum <span class="dh">24–36h</span> monitoring</li><li><b>Recrudescence in ~20–25% of cases</b> — mean time ~13h, range up to 36h; higher risk: muscular habitus, CGS ≥35, temp rise during initial event, anesthesia &gt;150 min</li><li>Wean dantrolene only when: core temp &lt;38°C, CK declining, no rigidity, no myoglobinuria, metabolic stability ≥24h</li><li>Counsel patient and first-degree relatives — autosomal dominant (50% transmission); refer to MHAUS for CHCT and genetic testing</li><li>Future anesthesia: strict TIVA only; absolutely avoid all volatile agents and succinylcholine; non-triggering OR prep per MHAUS guidelines</li><li>MedAlert® bracelet; document in chart; report to North American MH Registry via MHAUS</li></ul><div class="box info"><p class="bp"><b>MH clinical grading scale (CGS — Larach et al., 1994):</b> Score &gt;50 = "almost certain" MH. Domains: muscle rigidity, CK elevation, core temperature, cardiac manifestations, myoglobinuria, family history. Use to support diagnosis — do not delay treatment to calculate.</p></div>
+  </div>
+</section>
+
+<section class="em-card amber" id="mi" data-name="Myocardial Ischemia and MI" data-sev="amber" data-cat="cardiovascular">
+  <button class="ph-hdr" onclick="tog('mi')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Cardiovascular</span>
+      <span class="ph-title">Myocardial Ischemia and MI</span>
+    </div>
+    <span class="chevron" id="mi-c">▾</span>
+  </button>
+  <div class="ph-body" id="mi-b">
+<div class="box warn"><p class="bp"><b>Perioperative myocardial infarction (PMI)</b> is a leading cause of 30-day mortality after non-cardiac surgery. Most PMIs are Type 2 (demand ischemia) rather than plaque rupture. High index of suspicion required as classic chest pain is absent under anesthesia.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Recognition</p><ul class="bul"><li><b>ST elevation ≥1 mm in ≥2 contiguous leads</b> (STEMI equivalent)</li><li>ST depression ≥0.5–1 mm (NSTEMI/ischemia)</li><li>New T-wave inversions</li><li>New LBBB (equivalent to STEMI)</li><li>Regional wall motion abnormalities on TEE</li><li>Hypotension, tachycardia, arrhythmias</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Context clues</p><ul class="bul"><li>High-risk surgery (vascular, cardiac, major abdominal)</li><li>Revised cardiac risk index ≥3</li><li>Preoperative ↑ troponin</li><li>Hemodynamic instability out of proportion to anesthesia</li><li>ECG changes after tachycardia or hypotension episode</li><li>Severe hypertension causing demand ischemia</li></ul></div></div><p class="sec-t">Immediate management</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Notify cardiologist/cardiology fellow STAT</b> — activate cath lab if STEMI — "door-to-balloon" time begins now</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>12-lead ECG immediately</b> — compare to pre-op baseline; serial ECGs q15 min</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Troponin stat (hs-cTnI or hs-cTnT)</b> — note: may be falsely elevated from demand ischemia, myocarditis, PE; trend is critical</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Optimize oxygen delivery and reduce demand</b> — 100% FiO₂; treat tachycardia and hypertension; correct anemia (target Hgb ≥8–10 for active ischemia)</span></div><div class="box dose"><p class="bp"><b>Antiplatelet (if STEMI confirmed, no surgical bleeding):</b> aspirin <span class="dh">325 mg PO/PR</span> if not contraindicated; discuss P2Y12 (clopidogrel/ticagrelor) with cardiologist and surgeon (bleeding risk)</p></div><div class="box dose"><p class="bp"><b>Anticoagulation:</b> heparin UFH <span class="dh">60 units/kg IV</span> (max 4,000 units) bolus for STEMI — only after discussion with surgeon re: bleeding risk</p></div><div class="box dose"><p class="bp"><b>Nitroglycerin:</b> <span class="dh">100–200 mcg IV PRN</span> or <span class="dh">10–200 mcg/min infusion</span> for ischemia + hypertension; avoid if RV infarction (hypotension risk) or hypotension</p></div><div class="box dose"><p class="bp"><b>β-blocker:</b> metoprolol <span class="dh">2.5–5 mg IV</span> for rate control if tachycardia is driving ischemia; avoid if hypotension, acute decompensated HF, or severe bronchospasm</p></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>TEE if hemodynamically unstable</b> — assess regional wall motion, RV function, LV function, pericardial effusion, mechanical complications</span></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>Consider emergent PCI vs thrombolytics</b> — STEMI in OR: primary PCI preferred if available; fibrinolytics only if no PCI within 120 min AND surgical bleeding risk is acceptable</span></div><div class="box warn"><p class="bp"><b>⚠ Perioperative STEMI dilemma:</b> Recent surgery (&lt;10 days) is a relative contraindication to thrombolytics. The decision to proceed with anticoagulation and PCI requires rapid multidisciplinary decision (anesthesia + cardiology + surgery + patient/family).</p></div>
+  </div>
+</section>
+
+<section class="em-card red" id="pe" data-name="Pulmonary Embolism" data-sev="red" data-cat="cardiovascular">
+  <button class="ph-hdr" onclick="tog('pe')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Critical</span>
+      <span class="cat-tag">Cardiovascular</span>
+      <span class="ph-title">Pulmonary Embolism</span>
+    </div>
+    <span class="chevron" id="pe-c">▾</span>
+  </button>
+  <div class="ph-body" id="pe-b">
+<div class="box warn"><p class="bp"><b>Massive PE</b> (hemodynamic instability: SBP &lt;90 mmHg or ↓ &gt;40 from baseline &gt;15 min) carries 50% mortality without treatment. Intraoperative PE is rare but lethal.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Recognition</p><ul class="bul"><li><b>Sudden ↓ EtCO₂</b> (↑ dead space — most sensitive early sign)</li><li>↑ PaCO₂ – EtCO₂ gradient (&gt;5 mmHg = significant dead space)</li><li>Hypoxemia, ↓ SpO₂</li><li>Tachycardia, hypotension → cardiovascular collapse</li><li>RV dilation + D-shaped septum on TEE</li><li>S1Q3T3 on ECG, new RBBB, RV strain pattern</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Risk factors in perioperative setting</p><ul class="bul"><li>Orthopedic surgery (hip, knee arthroplasty)</li><li>Pelvic/abdominal malignancy surgery</li><li>Prior VTE, hypercoagulable state</li><li>Prolonged immobility</li><li>Fat embolism (long bone fracture, reaming)</li><li>Amniotic fluid embolism (obstetric)</li></ul></div></div><p class="sec-t">Immediate management</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>100% FiO₂</b> — maximize oxygenation</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Minimize PEEP</b> — PEEP increases RV afterload and worsens hemodynamics in massive PE; may need to reduce TV and accept permissive hypercapnia</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Vasopressors</b> — norepinephrine first-line; vasopressin as adjunct; avoid epinephrine (tachycardia worsens RV failure)</span></div><div class="box dose"><p class="bp"><b>Norepinephrine:</b> <span class="dh">0.05–0.5 mcg/kg/min</span> — maintains RV perfusion pressure (MAP &gt; PaP)</p></div><div class="box dose"><p class="bp"><b>Vasopressin:</b> <span class="dh">0.03 units/min</span> — adjunct; reduces PVR</p></div><div class="box dose"><p class="bp"><b>Systemic thrombolytics (massive PE only):</b> Alteplase <span class="dh">100 mg IV</span> over 2h (or <span class="dh">0.6 mg/kg</span> max 50 mg over 15 min for cardiac arrest from PE) — requires surgical team approval; CI within 10 days of major surgery</p></div><div class="box dose"><p class="bp"><b>Anticoagulation (submassive PE):</b> Heparin UFH <span class="dh">80 units/kg IV bolus</span> then <span class="dh">18 units/kg/hr</span> — after discussion with surgeon re: bleeding risk</p></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Surgical/catheter embolectomy</b> — if thrombolytics contraindicated (recent surgery); catheter-directed therapy; ECMO-supported embolectomy</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>TEE-guided management</b> — confirm diagnosis (McConnell sign: RV free wall akinesis with preserved apex), guide volume status, monitor response to treatment</span></div><div class="box info"><p class="bp"><b>Fat embolism syndrome:</b> Petechiae (axilla, conjunctiva) + hypoxemia + confusion = classic triad. Supportive care; no specific treatment; high-dose methylprednisolone controversial.</p></div>
+  </div>
+</section>
+
+<section class="em-card red" id="phc" data-name="Pulmonary Hypertension Crisis" data-sev="red" data-cat="cardiovascular">
+  <button class="ph-hdr" onclick="tog('phc')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Critical</span>
+      <span class="cat-tag">Cardiovascular</span>
+      <span class="ph-title">Pulmonary Hypertension Crisis</span>
+    </div>
+    <span class="chevron" id="phc-c">▾</span>
+  </button>
+  <div class="ph-body" id="phc-b">
+<div class="box warn"><p class="bp"><b>PH crisis</b> — acute severe ↑ pulmonary vascular resistance (PVR) → RV failure → cardiovascular collapse. High mortality. Patients with known PH should be managed at centers with PH expertise and ECMO capability.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Recognition</p><ul class="bul"><li>↑ PA pressures (PAP approaching systemic BP = severe)</li><li>↑ CVP, ↑ JVP</li><li>RV dilation + D-shaped septum on TEE</li><li>Progressive hypotension</li><li>↓ SpO₂, hypoxemia</li><li>Bradycardia / arrhythmias (late, severe)</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Triggers in OR (must avoid)</p><ul class="bul"><li>Hypoxia / hypercarbia / acidosis (all ↑ PVR)</li><li>High PEEP / excessive mean airway pressure</li><li>Hypothermia</li><li>Surgical stimulation, pain, light anesthesia</li><li>Protamine administration (after heparin)</li><li>Vasopressors with α-activity (phenylephrine → ↑ PVR)</li></ul></div></div><p class="sec-t">Immediate treatment — pulmonary vasodilators first</p><div class="box dose"><p class="bp"><b>Inhaled nitric oxide (iNO):</b> <span class="dh">20–40 ppm</span> — selective pulmonary vasodilator; no systemic hypotension; wean slowly (sudden discontinuation causes rebound PH)</p></div><div class="box dose"><p class="bp"><b>Inhaled epoprostenol (prostacyclin):</b> <span class="dh">20–50 ng/kg/min nebulized</span> — alternative to iNO; available as inhaled iloprost <span class="dh">2.5–5 mcg</span> via nebulizer</p></div><div class="box dose"><p class="bp"><b>IV sildenafil (if available):</b> <span class="dh">10 mg IV</span> over 10 min — PDE5 inhibitor; reduces PVR</p></div><div class="box dose"><p class="bp"><b>IV milrinone:</b> <span class="dh">0.25–0.75 mcg/kg/min</span> — PDE3 inhibitor; inotrope + pulmonary vasodilator; combine with vasopressor for systemic hypotension</p></div><div class="step"><span class="step-n">1</span><span class="step-t"><b>Optimize ventilation</b> — target: pH 7.40–7.50, PaCO₂ 35–40, PaO₂ &gt;70; avoid PEEP &gt;5–8; lung-protective strategy; <span class="dh">100% FiO₂</span></span></div><div class="box dose"><p class="bp"><b>Vasopressors (maintain RV perfusion pressure):</b> norepinephrine <span class="dh">0.05–0.5 mcg/kg/min</span> + vasopressin <span class="dh">0.03 units/min</span> — avoid pure alpha-agonists (phenylephrine ↑ PVR)</p></div><div class="box dose"><p class="bp"><b>AVOID:</b> phenylephrine alone · high PEEP · hypercarbia · hypothermia · rapid protamine infusion</p></div><div class="box info"><p class="bp"><b>ECMO:</b> VV-ECMO for refractory hypoxemia; VA-ECMO for RV failure/cardiac arrest from PH crisis. Contact ECMO-capable center early in deteriorating patients.</p></div>
+  </div>
+</section>
+
+<section class="em-card blue" id="rnmb" data-name="Residual Neuromuscular Blockade" data-sev="blue" data-cat="metabolic">
+  <button class="ph-hdr" onclick="tog('rnmb')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Metabolic/Drug</span>
+      <span class="ph-title">Residual Neuromuscular Blockade</span>
+    </div>
+    <span class="chevron" id="rnmb-c">▾</span>
+  </button>
+  <div class="ph-body" id="rnmb-b">
+<div class="box info"><p class="bp"><b>Residual neuromuscular blockade (rNMB)</b> at extubation is associated with post-operative pulmonary complications, reintubation, hypoxemia, and aspiration. TOF ratio &lt;0.9 indicates clinically significant residual block.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Recognition</p><ul class="bul"><li><b>TOF ratio &lt;0.9</b> (quantitative acceleromyography — standard of care)</li><li>Inability to sustain head lift &gt;5 seconds (insensitive)</li><li>Inability to bite a tongue depressor</li><li>Inability to open eyes wide</li><li>Paradoxical breathing, hypoxemia, tachycardia</li><li>Soft voice, dysphagia (partial recovery)</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Clinical context suggesting rNMB</p><ul class="bul"><li>Long-acting NMB used (pancuronium, rocuronium without reversal)</li><li>Hypothermia (prolongs block)</li><li>Acidosis, hypocalcemia (↑ sensitivity to NMB)</li><li>Antibiotics (aminoglycosides, polymyxins) potentiate block</li><li>Inhaled agents potentiate NMB</li><li>High intra-abdominal pressure (laparoscopy → ↑ block requirement)</li></ul></div></div><p class="sec-t">Reversal — agent-specific approach</p><div class="box dose"><p class="bp"><b>Sugammadex (rocuronium or vecuronium ONLY):</b><br>Moderate block (TOF 1–2 responses): <span class="dh">2 mg/kg IV</span><br>Deep block (0 responses, PTC 1–2): <span class="dh">4 mg/kg IV</span><br>Immediate reversal (emergency CICO, no waiting): <span class="dh">16 mg/kg IV</span><br>Onset: 2–3 min; complete reversal expected in 3–5 min</p></div><div class="box dose"><p class="bp"><b>Neostigmine (benzylisoquinoliniums — atracurium, cisatracurium, mivacurium):</b><br>Max dose: <span class="dh">0.07 mg/kg IV</span> (max 5 mg)<br>Give with glycopyrrolate <span class="dh">0.01 mg/kg IV</span> (1:7 ratio) or atropine <span class="dh">0.02 mg/kg</span><br>Only effective with TOF ≥1 response; ensure adequate spontaneous recovery first<br>Ceiling effect: no further effect beyond max dose</p></div><div class="box warn"><p class="bp"><b>⚠ Neostigmine does NOT reverse deep block</b> — if TOF count = 0 responses, neostigmine is ineffective and may cause paradoxical weakness. Use sugammadex if rocuronium/vecuronium. Delay extubation and support ventilation.</p></div><div class="box warn"><p class="bp"><b>⚠ Succinylcholine + neostigmine:</b> Do not give neostigmine within 20–30 min of succinylcholine — prolongs phase I block (succinylcholine is hydrolyzed by the same cholinesterase neostigmine inhibits).</p></div><div class="box info"><p class="bp"><b>Quantitative TOF monitoring:</b> Acceleromyography at the adductor pollicis muscle is the standard. TOF ratio ≥0.9 before extubation is mandatory. "Sufficient" clinical signs (head lift, tidal volume) are poor surrogates — patients can generate these with TOF 0.4–0.5.</p></div>
+  </div>
+</section>
+
+<section class="em-card red" id="rvf" data-name="Right Ventricular Failure" data-sev="red" data-cat="cardiovascular">
+  <button class="ph-hdr" onclick="tog('rvf')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Critical</span>
+      <span class="cat-tag">Cardiovascular</span>
+      <span class="ph-title">Right Ventricular Failure</span>
+    </div>
+    <span class="chevron" id="rvf-c">▾</span>
+  </button>
+  <div class="ph-body" id="rvf-b">
+<div class="box warn"><p class="bp"><b>Acute right ventricular (RV) failure</b> in the perioperative setting carries 20–45% in-hospital mortality. The RV is exquisitely sensitive to acute ↑ afterload (PE, PH, PEEP, hypoxia, acidosis).</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Recognition</p><ul class="bul"><li><b>↑ CVP / JVP</b> (≥15 mmHg) with ↓ CO</li><li>RV dilation + D-shaped IVS (paradoxical septal motion) on TEE</li><li>Progressive hypotension despite vasopressors</li><li>↑ PA pressures</li><li>Hepatomegaly, peripheral edema (if subacute)</li><li>Elevated BNP/NT-proBNP (if available)</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Common causes in OR</p><ul class="bul"><li>Pulmonary embolism</li><li>Pulmonary hypertension crisis (known or de novo)</li><li>RV myocardial infarction (inferior STEMI)</li><li>Excessive PEEP / aggressive ventilation</li><li>Protamine reaction</li><li>Hypoxia, acidosis, hypercarbia (all ↑ PVR)</li></ul></div></div><p class="sec-t">Treatment principles</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Optimize RV preload</b> — volume carefully; RV is preload-dependent but can be overdistended (worsens septal shift onto LV) — use TEE/CVP to guide; generally limit fluids once CVP &gt;15</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Reduce RV afterload (PVR)</b> — see PH crisis protocol for pulmonary vasodilators; correct hypoxia, hypercarbia, acidosis; avoid high PEEP</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Maintain RV perfusion pressure</b> — MAP must exceed RV systolic pressure; <span class="dh">norepinephrine 0.05–0.5 mcg/kg/min</span> + <span class="dh">vasopressin 0.03 units/min</span>; avoid phenylephrine alone (↑ PVR)</span></div><div class="box dose"><p class="bp"><b>Inotropic support for RV:</b><br>Dobutamine: <span class="dh">2–10 mcg/kg/min</span> — ↑ RV contractility; may cause tachycardia and systemic hypotension<br>Milrinone: <span class="dh">0.125–0.5 mcg/kg/min</span> — inodilator; reduces PVR and improves RV contractility; combine with vasopressor for systemic hypotension<br>Epinephrine: <span class="dh">0.01–0.1 mcg/kg/min</span> — for RV cardiogenic shock; reserve for severe cases</p></div><div class="box dose"><p class="bp"><b>Pulmonary vasodilators:</b><br>iNO: <span class="dh">20–40 ppm</span> — first-line inhaled vasodilator<br>Inhaled epoprostenol: <span class="dh">20–50 ng/kg/min nebulized</span><br>Sildenafil: <span class="dh">10 mg IV</span> — reduces PVR selectively</p></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>100% FiO₂ + lung-protective ventilation</b> — avoid PEEP &gt;8 cmH₂O; accept permissive hypercapnia if needed</span></div><div class="box info"><p class="bp"><b>VA-ECMO:</b> Last resort for refractory RV failure. Provides biventricular support. Best outcomes at experienced centers. Contact early in deteriorating patients who fail above measures.</p></div>
+  </div>
+</section>
+
+<section class="em-card blue" id="seiz" data-name="Seizure" data-sev="blue" data-cat="neurological">
+  <button class="ph-hdr" onclick="tog('seiz')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Neurological</span>
+      <span class="ph-title">Seizure</span>
+    </div>
+    <span class="chevron" id="seiz-c">▾</span>
+  </button>
+  <div class="ph-body" id="seiz-b">
+<div class="box info"><p class="bp"><b>Perioperative seizures</b> require rapid identification of etiology (especially hypoglycemia and LAST which have specific antidotes) while providing airway protection and anticonvulsant therapy.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Recognition</p><ul class="bul"><li>Tonic-clonic movements (generalized or focal)</li><li>Sudden ↑ HR, ↑ BP, tachypnea (autonomic surge)</li><li>Loss of consciousness (if previously responsive)</li><li>Cyanosis, ↓ SpO₂ (postictal or ongoing)</li><li>EEG changes (if monitored — e.g., neuroanesthesia)</li><li>Postictal flaccidity, confusion</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">OR causes (systematic)</p><ul class="bul"><li><b>LAST</b> — local anesthetic use; check for CNS symptoms</li><li><b>Hypoglycemia</b> — check BGL immediately</li><li>Eclampsia (obstetric patients)</li><li>Prior seizure disorder / missed medications</li><li>Hypercarbia (PaCO₂ &gt;80 mmHg)</li><li>Hypo/hypernatremia, hypocalcemia</li><li>Cerebral ischemia / hypoperfusion</li><li>Withdrawal (alcohol, benzodiazepines)</li><li>Drug toxicity (tramadol, meperidine, local anesthetics)</li></ul></div></div><p class="sec-t">Immediate treatment</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Protect airway — intubate if not already</b> — mask ventilate with 100% FiO₂; laryngoscope when safe; jaw may be clenched (do not force)</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Check BGL STAT</b> — if &lt;60 mg/dL: <span class="dh">D50W 50 mL IV</span> immediately; recheck</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>If LAST suspected — lipid emulsion therapy</b> — see LAST protocol immediately</span></div><div class="box dose"><p class="bp"><b>First-line anticonvulsants:</b><br>Midazolam: <span class="dh">2–5 mg IV</span> — preferred benzodiazepine; repeat q5 min × 2<br>Lorazepam: <span class="dh">2–4 mg IV</span> over 2 min<br>Diazepam: <span class="dh">5–10 mg IV</span> slowly<br>If no IV access: midazolam <span class="dh">10 mg IM</span> or intranasal <span class="dh">5 mg per nostril</span></p></div><div class="box dose"><p class="bp"><b>Second-line (refractory seizure &gt;5 min):</b><br>Levetiracetam: <span class="dh">60 mg/kg IV</span> (max 4,500 mg) over 10 min<br>Valproate: <span class="dh">40 mg/kg IV</span> (max 3,000 mg) over 10 min<br>Fosphenytoin: <span class="dh">20 mg PE/kg IV</span> at max <span class="dh">150 mg PE/min</span></p></div><div class="box dose"><p class="bp"><b>Refractory status epilepticus (&gt;20 min):</b><br>Propofol: <span class="dh">1–2 mg/kg IV</span> bolus then <span class="dh">1–5 mg/kg/hr</span> infusion (airway must be secured)<br>Ketamine: <span class="dh">1–2 mg/kg IV</span> then <span class="dh">1–5 mg/kg/hr</span> — maintains MAP; useful in hemodynamically unstable patients</p></div><div class="box warn"><p class="bp"><b>⚠ Eclampsia:</b> Magnesium sulfate is first-line for eclamptic seizures — {dh("4 g IV")} over 20 min then {dh("1–2 g/hr")} maintenance. NOT benzodiazepines as first-line in obstetric seizure (consider patient and fetal effects).</p></div>
+  </div>
+</section>
+
+<section class="em-card amber" id="sepsis" data-name="Sepsis and Shock" data-sev="amber" data-cat="metabolic">
+  <button class="ph-hdr" onclick="tog('sepsis')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Metabolic/Drug</span>
+      <span class="ph-title">Sepsis and Shock</span>
+    </div>
+    <span class="chevron" id="sepsis-c">▾</span>
+  </button>
+  <div class="ph-body" id="sepsis-b">
+<div class="box warn"><p class="bp"><b>Sepsis-3 definition:</b> life-threatening organ dysfunction caused by a dysregulated host response to infection. Septic shock = sepsis + vasopressor requirement + lactate &gt;2 mmol/L. Time-critical: "1-hour bundle" from recognition to treatment.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Recognition in OR (Sepsis-3)</p><ul class="bul"><li>Suspected or confirmed infection source</li><li>↑ SOFA score ≥2 from baseline (organ dysfunction)</li><li><b>Refractory hypotension</b> (MAP &lt;65 despite fluids)</li><li>Lactate ≥2 mmol/L</li><li>Fever &gt;38.3°C or hypothermia &lt;36°C</li><li>Leukocytosis &gt;12,000 or leukopenia &lt;4,000</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Perioperative risk factors</p><ul class="bul"><li>Emergency surgery for abdominal sepsis (bowel perforation)</li><li>Ongoing bacteremia / known infection pre-op</li><li>Immunosuppression (steroids, chemotherapy, transplant)</li><li>Prosthetic material / hardware infection</li><li>Intraoperative contamination</li><li>Preop SIRS criteria (fever, tachycardia, leukocytosis)</li></ul></div></div><p class="sec-t">Surviving Sepsis Campaign 1-Hour Bundle</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>MEASURE lactate; repeat if &gt;2 mmol/L</b> — goal: lactate clearance ≥10% per hour with treatment</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>BLOOD CULTURES ×2 before antibiotics</b> — do not delay antibiotics &gt;45 min for culture collection</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>ANTIBIOTICS — broad spectrum within 1 hour of recognition</b> — piperacillin-tazobactam <span class="dh">4.5 g IV q6h</span> or meropenem <span class="dh">1 g IV q8h</span> for unknown source; modify based on local antibiogram and clinical context</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>IV FLUID RESUSCITATION</b> — <span class="dh">30 mL/kg crystalloid IV</span> over 3h; balanced crystalloids (LR or PlasmaLyte) preferred over normal saline; reassess with each 500 mL bolus using PLR or pulse pressure variation</span></div><div class="box dose"><p class="bp"><b>VASOPRESSORS (MAP target ≥65 mmHg):</b><br>Norepinephrine: <span class="dh">0.01–0.5 mcg/kg/min</span> — first-line<br>Vasopressin: <span class="dh">0.03–0.04 units/min</span> — add when NE &gt;0.25 mcg/kg/min<br>Epinephrine: <span class="dh">0.01–0.3 mcg/kg/min</span> — second-line adjunct<br>Hydrocortisone: <span class="dh">200 mg/day</span> (50 mg q6h or 200 mg/day continuous) if MAP not achieved with 2 vasopressors</p></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>IDENTIFY source control</b> — CT abdomen/pelvis, drainage of abscess, debridement; surgical source control in OR if already there</span></div><div class="box info"><p class="bp"><b>Intraoperative considerations:</b> Lung-protective ventilation (TVol 6 mL/kg IBW) · avoid hyperchloremic acidosis from saline · glucose control 140–180 mg/dL · communicate sepsis diagnosis to ICU team before case completion</p></div>
+  </div>
+</section>
+
+<section class="em-card amber" id="transfusion" data-name="Transfusion Reaction" data-sev="amber" data-cat="metabolic">
+  <button class="ph-hdr" onclick="tog('transfusion')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Urgent</span>
+      <span class="cat-tag">Metabolic/Drug</span>
+      <span class="ph-title">Transfusion Reaction</span>
+    </div>
+    <span class="chevron" id="transfusion-c">▾</span>
+  </button>
+  <div class="ph-body" id="transfusion-b">
+<div class="box warn"><p class="bp"><b>Acute hemolytic transfusion reaction (AHTR)</b> from ABO incompatibility can occur within minutes and carries mortality up to 40% for large volumes. Stop transfusion immediately if any acute reaction is suspected.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Types and features</p><ul class="bul"><li><b>AHTR (ABO incompatible):</b> fever, hemoglobinuria, DIC, shock, renal failure; mortality ↑ with volume</li><li><b>Febrile non-hemolytic:</b> fever &gt;1°C, rigors; most common; no hemolysis</li><li><b>Allergic/urticarial:</b> urticaria, pruritus; usually benign; can progress to anaphylaxis</li><li><b>Anaphylactic:</b> IgA-deficient patients; bronchospasm, hypotension, angioedema</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">TRALI vs TACO</p><ul class="bul"><li><b>TRALI</b> (lung injury): acute hypoxemia + bilateral infiltrates within 6h; non-cardiogenic pulmonary edema; usually plasma-rich products</li><li><b>TACO</b> (volume overload): ↑ BP, ↑ CVP, bilateral infiltrates, BNP elevated; cardiogenic pattern</li><li>TRALI: supportive, avoid diuretics unless TACO co-existing</li><li>TACO: diuretics, ↓ transfusion rate, treat pulmonary edema</li></ul></div></div><p class="sec-t">Immediate actions — ALL suspected reactions</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>STOP the transfusion immediately</b> — do not resume; change IV tubing (do not reuse tubing in contact with blood product)</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Maintain IV access with normal saline</b> — keep line open; do not discard blood product</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Notify blood bank immediately</b> — hold product at bedside; blood bank will perform repeat crossmatch</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Identify the patient and blood product</b> — confirm patient ID band against unit label; clerical errors are the #1 cause of AHTR</span></div><div class="box dose"><p class="bp"><b>Send to lab (acute hemolysis workup):</b><br>Direct antiglobulin test (DAT), repeat type and screen<br>CBC, BMP, LFTs, coagulation panel, LDH, haptoglobin, fibrinogen<br>Urinalysis (for hemoglobinuria)<br>First post-reaction urine sample is critical</p></div><div class="box dose"><p class="bp"><b>Hemolytic reaction treatment:</b><br>Aggressive IV hydration: <span class="dh">NS 200–500 mL/hr</span> — target UO ≥100 mL/hr<br>Furosemide: <span class="dh">40–80 mg IV</span> PRN to maintain UO<br>Vasopressors (norepinephrine) for refractory hypotension<br>Treat DIC: FFP, cryoprecipitate, platelets per TEG/ROTEM<br>Consider dialysis for AKI</p></div><div class="box dose"><p class="bp"><b>Anaphylaxis from transfusion:</b> Epinephrine <span class="dh">10–100 mcg IV</span> bolus → infusion; diphenhydramine <span class="dh">50 mg IV</span>; methylprednisolone <span class="dh">125 mg IV</span>; see anaphylaxis protocol</p></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>Febrile non-hemolytic / allergic only</b> — acetaminophen <span class="dh">650 mg PO/PR</span> for fever; diphenhydramine <span class="dh">25–50 mg IV</span> for urticaria; slow transfusion rate after 30 min if resolves and benefit outweighs risk</span></div><div class="box info"><p class="bp"><b>Prevention:</b> Electronic crossmatch and barcode scanning · bedside identification protocol · leukoreduced products for febrile reactions · washed products for IgA deficiency · CMV-negative for immunocompromised</p></div>
+  </div>
+</section>
+
+<section class="em-card red" id="vae2" data-name="Venous Air Embolism (Surgical)" data-sev="red" data-cat="cardiovascular">
+  <button class="ph-hdr" onclick="tog('vae2')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Critical</span>
+      <span class="cat-tag">Cardiovascular</span>
+      <span class="ph-title">Venous Air Embolism (Surgical)</span>
+    </div>
+    <span class="chevron" id="vae2-c">▾</span>
+  </button>
+  <div class="ph-body" id="vae2-b">
+<div class="box warn"><p class="bp"><b>Venous air embolism (VAE)</b> is most common in sitting craniotomies, posterior fossa surgery, laparoscopy, and central line procedures. Precordial Doppler is the most sensitive continuous monitor (detects as little as 0.015 mL/kg).</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Monitoring sensitivity (high → low)</p><ul class="bul"><li>TEE — most sensitive (detects 0.02 mL/kg)</li><li>Precordial Doppler — most sensitive non-invasive</li><li>↑ End-tidal N₂ (if measured)</li><li>↓ EtCO₂ (readily available, sensitive)</li><li>Pulmonary artery pressure change</li><li>SpO₂ — late finding</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Grading by hemodynamic impact</p><ul class="bul"><li><b>Grade 1 (Doppler only):</b> no hemodynamic change; monitor closely</li><li><b>Grade 2 (EtCO₂ ↓ &gt;3 mmHg):</b> notify surgeon, flood field</li><li><b>Grade 3 (hypotension):</b> immediate full treatment</li><li><b>Grade 4 (cardiac arrest):</b> ACLS + Durant maneuver + CVL aspiration</li></ul></div></div><p class="sec-t">Treatment — graded response</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>Notify surgeon: "Air embolism suspected"</b> — surgeon floods surgical field with saline + applies bone wax if needed</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Occlude the entry site</b> — direct pressure; lower surgical site below heart; compress jugular veins (↑ venous back-pressure)</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Discontinue N₂O immediately</b> — N₂O diffuses into air spaces, expanding bubbles up to 3× in size</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>100% O₂ (FiO₂ 1.0)</b> — promotes nitrogen resorption from emboli; also improves oxygenation</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>Durant maneuver</b> — left lateral decubitus + Trendelenburg → traps air in RV apex → prevents RVOT obstruction</span></div><div class="step"><span class="step-n">6</span><span class="step-t"><b>Aspirate via multiorifice CVL or PICC</b> — position catheter tip at SVC-RA junction; aspirate in <span class="dh">5 mL</span> increments; may recover significant air; stop aspiration if blood appears red (confirm arterial vs venous)</span></div><div class="box dose"><p class="bp"><b>Vasopressors:</b> norepinephrine <span class="dh">0.05–0.5 mcg/kg/min</span> for hypotension; epinephrine <span class="dh">100–200 mcg IV</span> if severe cardiovascular collapse</p></div><div class="step"><span class="step-n">7</span><span class="step-t"><b>CPR if cardiac arrest</b> — maintain Durante maneuver during CPR; consider prone CPR (3 min), then turn supine; ECMO if refractory</span></div><div class="box warn"><p class="bp"><b>⚠ Paradoxical arterial air embolism:</b> If patient has known PFO or ASD, even small VAE can cause arterial (cerebral or coronary) embolism. Neurological deficits post-procedure should prompt urgent CT head/MRI.</p></div>
+  </div>
+</section>
+
+<section class="em-card green" id="wss" data-name="Wrong-Site / Wrong-Patient Safety Event" data-sev="green" data-cat="safety">
+  <button class="ph-hdr" onclick="tog('wss')" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span class="sev-badge">Safety</span>
+      <span class="cat-tag">OR Safety</span>
+      <span class="ph-title">Wrong-Site / Wrong-Patient Safety Event</span>
+    </div>
+    <span class="chevron" id="wss-c">▾</span>
+  </button>
+  <div class="ph-body" id="wss-b">
+<div class="box warn"><p class="bp"><b>Wrong-site, wrong-side, wrong-procedure, or wrong-patient surgery (WSS)</b> is a "never event." Prevention through verification protocols is the primary strategy. If recognized before or during surgery, escalate immediately.</p></div><div class="col2"><div class="col-card"><p class="sec-t" style="margin-top:0">Pre-procedure prevention (Joint Commission UPP)</p><ul class="bul"><li><b>Pre-procedure verification</b> — patient ID, procedure, consent, site marking</li><li><b>Site marking</b> — surgeon marks site with indelible marker (involving patient when awake)</li><li><b>Time-out</b> — full team participation before incision; verbal confirmation of: patient name + DOB, procedure, laterality/site, implants, positioning</li><li>Time-out must be documented in chart</li></ul></div><div class="col-card"><p class="sec-t" style="margin-top:0">Additional OR safeguards</p><ul class="bul"><li>Imaging and records in OR and visually confirmed</li><li>Laterality confirmed with X-ray (L/R markers)</li><li>Anesthesiologist role: active participant in time-out, not passive</li><li>Any team member can halt procedure ("stop the line" culture)</li><li>Universal protocol applies to ALL procedures, not just OR</li></ul></div></div><p class="sec-t">If wrong-site/patient recognized BEFORE incision</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>STATE it clearly</b> — "I need to stop — I have a concern about the patient/site"</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Halt all preparation</b> — draping, prep, knife blade should stop</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Re-verify ALL identifiers</b> — compare consent, H&P, imaging, armband, verbal confirmation with patient if awake</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Notify surgeon, charge nurse, OR director</b> — document concern in chart</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>Correct site/procedure before proceeding</b> — do not proceed until all team members are satisfied; second time-out</span></div><p class="sec-t">If wrong-site/patient recognized AFTER incision or procedure begun</p><div class="step"><span class="step-n">1</span><span class="step-t"><b>STOP the procedure if at all possible</b> — immediate cessation; consult with surgeon if stopping is dangerous for the patient</span></div><div class="step"><span class="step-n">2</span><span class="step-t"><b>Notify surgeon, OR director, patient safety officer</b> — chain of command; hospital risk management</span></div><div class="step"><span class="step-n">3</span><span class="step-t"><b>Full disclosure to patient and family</b> — required ethically and legally; coordinated with hospital administration</span></div><div class="step"><span class="step-n">4</span><span class="step-t"><b>Complete incident report</b> — per institutional adverse event reporting; root cause analysis required</span></div><div class="step"><span class="step-n">5</span><span class="step-t"><b>Support for involved team</b> — second victim support; debrief; do not assign blame before investigation</span></div><div class="box info"><p class="bp"><b>Anesthesia-specific considerations:</b> Verify that the anesthetic plan matches the surgical plan · confirm allergies are correctly entered · confirm laterality for regional blocks (wrong-side nerve block = WSS event) · document all verification steps independently</p></div>
+  </div>
+</section>
+
+<div id="no-results" class="no-results">No emergencies match your search. Try a different term.</div>
+
+<section class="em-card" style="border-color:var(--border2);margin-top:.6rem" id="refs">
+  <button class="ph-hdr" onclick="tog('refs')" style="background:var(--bg3)" aria-expanded="false">
+    <div class="ph-hdr-l">
+      <span style="font-size:.88rem;font-weight:600;color:var(--text2)">References &amp; Source Guidelines</span>
+    </div>
+    <span class="chevron" id="refs-c">▾</span>
+  </button>
+  
+<div class="ph-body" id="refs-b">
+<ul class="bul" style="column-count:1">
+<li>Apfelbaum JL, et al. Practice guidelines for management of the difficult airway. <em>Anesthesiology.</em> 2022;136(1):31–81.</li>
+<li>ASA Task Force. Practice advisory for the prevention and management of operating room fires. <em>Anesthesiology.</em> 2013;118(2):271–290.</li>
+<li>Callaway CW, et al. Part 8: Post-cardiac arrest care — 2015 AHA Guidelines for CPR and ECC. <em>Circulation.</em> 2015;132(18 Suppl 2):S465–S482.</li>
+<li>Cook TM, et al. CICO protocol recommendations: UK National Audit Project 4 (NAP4). <em>Br J Anaesth.</em> 2011;106(5):617–631.</li>
+<li>De Backer D, et al. Comparison of dopamine and norepinephrine in septic shock. <em>NEJM.</em> 2010;362(9):779–789.</li>
+<li>Ellison N, et al. Perioperative air embolism management. <em>Anesthesiol Clin.</em> 2010;28(2):191–207.</li>
+<li>Gaba DM, et al. <em>Crisis Management in Anesthesiology.</em> 2nd ed. Saunders; 2015.</li>
+<li>Galvagno SM, et al. Damage control resuscitation. <em>J Trauma Acute Care Surg.</em> 2021;91(5):815–829.</li>
+<li>Goldberg ME, et al. Perioperative hypertension. <em>Anesthesiology.</em> 2022;136:730–748.</li>
+<li>Hepner DL, et al. Perioperative anaphylaxis. <em>Anesthesiology.</em> 2020;133(5):1083–1107.</li>
+<li>Kirkegaard H, et al. Transfusion reactions — systematic approach. <em>Transfusion.</em> 2019;59:2116–2125.</li>
+<li>Levy JH, et al. Massive transfusion protocol. <em>Br J Anaesth.</em> 2021;126(1):11–22.</li>
+<li>MHAUS. Managing a crisis. Updated 2025. www.mhaus.org</li>
+<li>Murphy GS, et al. Residual neuromuscular block. <em>Anesthesiology.</em> 2020;132(6):1348–1360.</li>
+<li>Neal JM, et al. ASRA LAST checklist 2023. <em>Reg Anesth Pain Med.</em> 2023;48(4):197–212.</li>
+<li>Neumar RW, et al. Part 8: Adult advanced cardiovascular life support: 2015 AHA Guidelines. <em>Circulation.</em> 2015;132(18 Suppl 2):S444–S464.</li>
+<li>Olsson GL, et al. Laryngospasm during anaesthesia. <em>Acta Anaesthesiol Scand.</em> 1984;28(5):567–575.</li>
+<li>Pinsky MR, et al. Hemodynamic monitoring. <em>Intensive Care Med.</em> 2016;42(10):1567–1580.</li>
+<li>Price LC, et al. Management of pulmonary hypertension in the ICU. <em>Thorax.</em> 2021;76(5):514–522.</li>
+<li>Rhodes A, et al. Surviving Sepsis Campaign: International guidelines 2016. <em>Intensive Care Med.</em> 2017;43(3):304–377.</li>
+<li>Shepherd SJ, et al. Perioperative pulmonary embolism. <em>Anesthesiology.</em> 2020;132(3):681–695.</li>
+<li>Simonneau G, et al. Pulmonary hypertension management. <em>Eur Heart J.</em> 2022;43(38):3618–3731.</li>
+<li>Stoelting RK, Miller RD. <em>Basics of Anesthesia.</em> 7th ed. Elsevier; 2018.</li>
+<li>Szmuk P, et al. Perioperative bronchospasm. <em>Pediatr Anaesth.</em> 2008;18(6):488–497.</li>
+<li>Taenzer AH, et al. OR crisis management resources. <em>Anesthesiology.</em> 2021;135(4):639–647.</li>
+<li>The Joint Commission. Universal Protocol for Preventing Wrong Site, Wrong Procedure, Wrong Person Surgery. Updated 2023. www.jointcommission.org</li>
+<li>Vanden Hoek TL, et al. Part 12: Cardiac arrest in special situations — 2010 AHA Guidelines. <em>Circulation.</em> 2010;122(18 Suppl 3):S829–S861.</li>
+<li>Yentis SM, et al. Association of Anaesthetists guidelines for difficult and failed airway management. <em>Anaesthesia.</em> 2021;76(8):1077–1089.</li>
+</ul>
+</div>
+
+</section>
+
+</main>
+
+<footer>
+  <p>OR Emergency Cognitive Aid &nbsp;·&nbsp; 31 Perioperative Emergencies &nbsp;·&nbsp; Based on ASA, MHAUS, ASRA, Surviving Sepsis, Joint Commission, and peer-reviewed guidelines 2020–2025</p>
+  <p style="margin-top:.3rem">Clinical reference aid only. Always apply institutional protocols and clinical judgment. Not a substitute for direct patient care decisions.</p>
+  <p style="margin-top:.2rem">MH and Anaphylaxis protocols available in companion document.</p>
+</footer>
+
+<script>
+
+var allCards = Array.from(document.querySelectorAll('.em-card'));
+var searchEl = document.getElementById('search');
+var countEl = document.getElementById('em-count');
+var noRes = document.getElementById('no-results');
+var currentFilter = 'all';
+var allExpanded = false;
+
+function tog(id){
+  var b=document.getElementById(id+'-b');
+  var c=document.getElementById(id+'-c');
+  if(!b)return;
+  var open=b.classList.contains('open');
+  b.classList.toggle('open',!open);
+  if(c)c.classList.toggle('open',!open);
+  var btn=b.previousElementSibling;
+  if(btn)btn.setAttribute('aria-expanded',String(!open));
+}
+
+function applyFilters(){
+  var q=searchEl.value.toLowerCase().trim();
+  var visible=0;
+  allCards.forEach(function(card){
+    var name=card.dataset.name||'';
+    var cat=card.dataset.cat||'';
+    var matchSearch=!q||name.toLowerCase().includes(q)||cat.toLowerCase().includes(q);
+    var matchFilter=currentFilter==='all'||card.dataset.sev===currentFilter||card.dataset.cat===currentFilter;
+    if(matchSearch&&matchFilter){card.classList.remove('hidden');visible++;}
+    else{card.classList.add('hidden');}
+  });
+  if(countEl)countEl.textContent=visible;
+  if(noRes)noRes.style.display=visible===0?'block':'none';
+}
+
+document.querySelectorAll('.fil').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.fil').forEach(function(b){
+      b.className='fil';
+    });
+    var val=this.dataset.filter;
+    currentFilter=val;
+    if(val==='all')this.classList.add('active-all');
+    else if(val==='red')this.classList.add('active-red');
+    else if(val==='amber')this.classList.add('active-amber');
+    else if(val==='blue')this.classList.add('active-blue');
+    else if(val==='green')this.classList.add('active-green');
+    else if(val==='airway')this.classList.add('active-airway');
+    applyFilters();
+  });
+});
+
+searchEl.addEventListener('input',applyFilters);
+
+document.getElementById('expand-btn').addEventListener('click',function(){
+  allExpanded=!allExpanded;
+  this.textContent=allExpanded?'Collapse all':'Expand all';
+  allCards.forEach(function(card){
+    if(card.classList.contains('hidden'))return;
+    var id=card.id;
+    var b=document.getElementById(id+'-b');
+    var c=document.getElementById(id+'-c');
+    if(b){b.classList.toggle('open',allExpanded);if(c)c.classList.toggle('open',allExpanded);}
+  });
+});
+
+document.querySelectorAll('.fil')[0].className='fil active-all';
+applyFilters();
+
+</script>
+</body>
+</html>
